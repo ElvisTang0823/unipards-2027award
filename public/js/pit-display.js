@@ -1,4 +1,6 @@
 const pitDisplayStatus = document.getElementById("pitDisplayStatus");
+const fullscreenControls = document.getElementById("fullscreenControls");
+const fullscreenButton = document.getElementById("fullscreenButton");
 const pitDisplayFrames = new Map(
   Array.from(document.querySelectorAll(".pit-display-frame"), function (frame) {
     return [frame.dataset.display, frame];
@@ -12,6 +14,28 @@ let pitDisplaySocket;
 let reconnectDelay = 1000;
 let playoffFrameReady = false;
 let playoffAllianceRequestSent = false;
+
+function hideFullscreenControls() {
+  fullscreenControls.classList.add("is-hidden");
+  fullscreenControls.setAttribute("aria-hidden", "true");
+}
+
+fullscreenControls.addEventListener("click", hideFullscreenControls);
+fullscreenButton.addEventListener("click", async function (event) {
+  event.stopPropagation();
+  try {
+    if (typeof document.documentElement.requestFullscreen !== "function") {
+      throw new Error("This browser does not support fullscreen mode.");
+    }
+    await document.documentElement.requestFullscreen();
+    pitDisplayStatus.textContent = "";
+    pitDisplayStatus.classList.remove("is-visible");
+    hideFullscreenControls();
+  } catch (error) {
+    pitDisplayStatus.textContent = `無法進入全螢幕：${error.message}`;
+    pitDisplayStatus.classList.add("is-visible");
+  }
+});
 
 const playoffFrame = pitDisplayFrames.get("playoff");
 if (playoffFrame) {

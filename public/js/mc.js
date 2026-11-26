@@ -26,10 +26,14 @@ const liveTitle = document.getElementById('liveTitle');
       const info = document.createElement('div');
       const badge = document.createElement('div');
       badge.className = 'item-type';
-      badge.textContent = isLive ? '目前正在大螢幕顯示' : (type === 'guest' ? '致詞嘉賓' : '獎項');
+      badge.textContent = isLive ? '目前正在大螢幕顯示' : (type === 'guest' ? '致詞嘉賓' : type === 'ceremony' ? '儀式名稱' : '獎項');
       const title = document.createElement('h3');
       title.className = 'item-title';
-      title.textContent = type === 'guest' ? (item.name || '未命名嘉賓') : (item.name || '未命名獎項');
+      title.textContent = type === 'guest'
+        ? (item.name || '未命名嘉賓')
+        : type === 'ceremony'
+          ? (item.title || '未命名儀式')
+          : (item.name || '未命名獎項');
       const subtitle = document.createElement('p');
       subtitle.className = 'item-detail';
       subtitle.textContent = detail;
@@ -40,17 +44,24 @@ const liveTitle = document.getElementById('liveTitle');
 
     function render() {
       const guestList = document.getElementById('guestList');
+      const ceremonyList = document.getElementById('ceremonyList');
       const awardList = document.getElementById('awardList');
       guestList.replaceChildren();
+      ceremonyList.replaceChildren();
       awardList.replaceChildren();
       (data.guests || []).forEach((guest) => {
         guestList.append(makeCard(guest, 'guest', [guest.org, guest.jobTitle].filter(Boolean).join(' · ')));
+      });
+      (data.ceremonies || []).forEach((ceremony) => {
+        ceremonyList.append(makeCard(ceremony, 'ceremony', ceremony.subtitle || ''));
       });
       (data.awards || []).forEach((award) => {
         const teams = String(award.winnerTeams || '').trim().split(/\s+/).filter(Boolean).map((team) => `Team ${team}`).join(' · ');
         awardList.append(makeCard(award, 'award', [teams, award.winnerName].filter(Boolean).join(' · ')));
       });
-      document.getElementById('empty').hidden = Boolean(guestList.childElementCount || awardList.childElementCount);
+      document.getElementById('empty').hidden = Boolean(
+        guestList.childElementCount || ceremonyList.childElementCount || awardList.childElementCount
+      );
     }
 
     function renderLiveState(state) {
