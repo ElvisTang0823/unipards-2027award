@@ -471,6 +471,7 @@ body[data-reversed="false"] .blinds.background {
   position: relative;
   top: 55px;
   height: 220px;
+  max-width: 250px;
 }
 #finalScoreCentering {
   position: fixed;
@@ -524,6 +525,11 @@ body[data-reversed="false"] .blinds.background {
   font-size: 36px;
   line-height: 63px;
   text-align: center;
+  gap:8px;
+}
+.win-indicator{
+  width: 36px;
+  height: 36px;
 }
 #finalTiebreakReason {
   position: absolute;
@@ -542,6 +548,46 @@ body[data-reversed="false"] .blinds.background {
 }
 #finalTiebreakReason[data-visible=true] {
   display: flex;
+}
+#matchResultQrcode {
+  --qr-cell-size: min(110px, 20vh);
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: none;
+  grid-template-columns: var(--qr-cell-size) var(--qr-cell-size);
+  width: calc(var(--qr-cell-size) + var(--qr-cell-size));
+  height: var(--qr-cell-size);
+  box-sizing: border-box;
+  border: none;
+  background: #fff;
+}
+#matchResultQrcode.visible {
+  display: grid;
+}
+#matchResultQrImage {
+  width: var(--qr-cell-size);
+  height: var(--qr-cell-size);
+  object-fit: contain;
+  background: #fff;
+  box-sizing: border-box;
+  padding: 8px;
+}
+#matchResultQrLabel {
+  width: var(--qr-cell-size);
+  height: var(--qr-cell-size);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ddd;
+  color: #111;
+  font-family: "FuturaLTBold";
+  font-size: clamp(12px, 2.8vh, 16px);
+  line-height: 1.15;
+  text-align: left;
+  padding: 8px;
 }
 .final-score-row {
   display: flex;

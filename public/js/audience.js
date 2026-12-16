@@ -199,6 +199,68 @@ const getMatchName = function (match) {
     .join(" – ");
 };
 
+const getMatchId = function (match) {
+  if (!isRecord(match)) return "";
+  const candidates = [
+    match.Id,
+    match.MatchId,
+    match.MatchID,
+    match.Key,
+    isRecord(match.TbaMatchKey) ? match.TbaMatchKey.Key : null
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string") continue;
+    const matchId = /(?:^|_)((?:qm|pm)\d+|(?:ef|qf|sf|f)\d+m\d+)$/i.exec(candidate.trim());
+    if (matchId) return matchId[1].toLowerCase();
+  }
+
+  const tbaMatchKey = isRecord(match.TbaMatchKey) ? match.TbaMatchKey : {};
+  const compLevel = typeof tbaMatchKey.CompLevel === "string"
+    ? tbaMatchKey.CompLevel.toLowerCase()
+    : "";
+  const matchNumber = Number(tbaMatchKey.MatchNumber);
+  const setNumber = Number(tbaMatchKey.SetNumber);
+  if (Number.isInteger(matchNumber) && matchNumber > 0) {
+    if (compLevel === "qm" || compLevel === "pm") {
+      return `${compLevel}${matchNumber}`;
+    }
+    if (["ef", "qf", "sf", "f"].includes(compLevel) &&
+        Number.isInteger(setNumber) && setNumber > 0) {
+      return `${compLevel}${setNumber}m${matchNumber}`;
+    }
+  }
+
+  const matchType = String(match.Type).toLowerCase();
+  const typeOrder = Number(match.TypeOrder);
+  if (Number.isInteger(typeOrder) && typeOrder > 0) {
+    if (matchType === "1" || matchType === "practice") return `pm${typeOrder}`;
+    if (matchType === "2" || matchType === "qualification") return `qm${typeOrder}`;
+  }
+
+  const matchNames = [match.ShortName, match.LongName, match.NameDetail]
+    .filter((name) => typeof name === "string")
+    .join(" ");
+  if (matchType === "1" || matchType === "practice") {
+    const practiceMatch = /\b(?:practice(?:\s+match)?|pm|p)\s*#?\s*(\d+)\b/i.exec(matchNames);
+    if (practiceMatch) return `pm${Number(practiceMatch[1])}`;
+  }
+  if (matchType === "2" || matchType === "qualification") {
+    const qualificationMatch = /\b(?:qualification(?:\s+match)?|qual|qm|q)\s*#?\s*(\d+)\b/i.exec(matchNames);
+    if (qualificationMatch) return `qm${Number(qualificationMatch[1])}`;
+  }
+  return "";
+};
+
+const getMatchDisplayName = function (matchId) {
+  const qualificationMatch = /^qm(\d+)$/i.exec(matchId);
+  if (qualificationMatch) return `M${Number(qualificationMatch[1])}`;
+
+  const playoffMatch = /^pm(\d+)$/i.exec(matchId);
+  if (playoffMatch) return `PM${Number(playoffMatch[1])}`;
+
+  return matchId.toUpperCase();
+};
+
 // Constants for overlay positioning. The CSS is the source of truth for the values that represent initial state.
 const overlayCenteringTopUp = -130;
 const overlayCenteringBottomDown = parseFloat($("#overlayCentering").css("bottom"));
@@ -412,12 +474,34 @@ const handleRealtimeScore = function (data) {
 
 const setFinalResultIndicator = function (side, label, result) {
   const indicator = $(`#${side}FinalResultIndicator`);
-  indicator.text(label);
+  if (label === "") {
+    indicator.text(label);
+  }
+  else{
+    indicator.children('div').text(label);
+  }
   indicator.attr("data-result", result);
 };
 // Handles a websocket message to populate the final score data.
 const handleScorePosted = function (data) {
   $(".traversal-bonus-field").toggle(data.TraversalBonusEnabled);
+
+  const normalizedMatchId = getMatchId(data.Match);
+  const qrContainer = $("#matchResultQrcode");
+  if (normalizedMatchId) {
+    const resultUrl = `https://2027nks.vercel.app/${encodeURIComponent(normalizedMatchId)}`;
+    const qrCode = qrcode(0, "M");
+    qrCode.addData(resultUrl);
+    qrCode.make();
+    $("#matchResultQrImage").attr("src", qrCode.createDataURL(5, 2));
+    $("#matchResultQrLabel").html(
+      `Scan for detailed<br>${getMatchDisplayName(normalizedMatchId)}<br>results`
+    );
+    qrContainer.addClass("visible");
+  } else {
+    $("#matchResultQrImage").removeAttr("src");
+    qrContainer.removeClass("visible");
+  }
 
   if (data.RedWon) {
     setFinalResultIndicator(redSide, "WINNER", "winner");

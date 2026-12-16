@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 280" width="1120" height="280">
+  <defs>
+    <style>
+      .label-title { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 21px; fill: #333333; font-weight: 400; }
+      .label-bold { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 22px; fill: #1a1a1a; font-weight: 700; }
+      .match-box { fill: #a6a6a6; }
+      .bracket-line { fill: none; stroke: #222222; stroke-width: 2.5; stroke-linecap: square; stroke-linejoin: miter; }
+      .round-band { fill: #dcdcdc; }
+    </style>
+
+    
+    <g id="pin-winner">
+      <path d="M 0,-28 C -9.5,-28 -17,-20.5 -17,-11 C -17,-2.5 0,10 0,10 C 0,10 17,-2.5 17,-11 C 17,-20.5 9.5,-28 0,-28 Z" fill="#000000" />
+      <circle cx="0" cy="-11" r="11" fill="#ffffff" />
+      <polygon points="0,-17 -6.5,-7 6.5,-7" fill="#000000" />
+    </g>
+    <g id="pin-loser">
+      <path d="M 0,-28 C -9.5,-28 -17,-20.5 -17,-11 C -17,-2.5 0,10 0,10 C 0,10 17,-2.5 17,-11 C 17,-20.5 9.5,-28 0,-28 Z" fill="#000000" />
+      <circle cx="0" cy="-11" r="11" fill="#ffffff" />
+      <polygon points="0,-5 -6.5,-15 6.5,-15" fill="#000000" />
+    </g>
+    <g id="pin-current">
+      <path d="M 0,-28 C -9.5,-28 -17,-20.5 -17,-11 C -17,-2.5 0,10 0,10 C 0,10 17,-2.5 17,-11 C 17,-20.5 9.5,-28 0,-28 Z" fill="#000000" />
+      <circle cx="0" cy="-11" r="5.5" fill="#ffffff" />
+    </g>
+    <g id="trophy-icon">
+      <path d="M -11,-18 L 11,-18 L 9,-4 C 8.5,2 4,6 0,6 C -4,6 -8.5,2 -9,-4 Z" fill="#1a1a1a" />
+      <path d="M -10,-15 L -16,-15 C -17,-15 -18,-14 -18,-12 L -16,-6 C -15,-3 -12,-2 -9,-2" fill="none" stroke="#1a1a1a" stroke-width="2.5" />
+      <path d="M 10,-15 L 16,-15 C 17,-15 18,-14 18,-12 L 16,-6 C 15,-3 12,-2 9,-2" fill="none" stroke="#1a1a1a" stroke-width="2.5" />
+      <rect x="-2.5" y="5" width="5" height="7" fill="#1a1a1a" />
+      <polygon points="-8,12 8,12 10,16 -10,16" fill="#1a1a1a" />
+    </g>
+  </defs>
+
+  
+  <rect x="0" y="0" width="1120" height="280" fill="#ffffff" />
+
+  
+  <g id="left-panel">
+    <text id="winner-title" x="18" y="42" class="label-title">WINNER advances to:</text>
+    <text id="winner-text" x="18" y="72" class="label-bold"></text>
+    <use id="winner-legend-pin" href="#pin-winner" transform="translate(502, 62)" />
+
+    <rect x="0" y="96" width="548" height="94" fill="#dcdcdc" />
+    <text id="loser-title" x="18" y="136" class="label-title">LOSER advances to:</text>
+    <text id="loser-text" x="18" y="166" class="label-bold"></text>
+    <use id="loser-legend-pin" href="#pin-loser" transform="translate(502, 155)" />
+
+    <text x="18" y="242" class="label-bold" style="font-weight: 500; fill: #333333;">Current Match</text>
+    <use href="#pin-current" transform="translate(502, 244)" />
+  </g>
+
+  
+  <g id="bracket-diagram">
+    <rect x="646" y="0" width="76" height="280" class="round-band" />
+    <rect x="814" y="0" width="76" height="280" class="round-band" />
+    <rect x="984" y="80" width="84" height="106" class="round-band" />
+    <use href="#trophy-icon" transform="translate(1026, 114)" />
+
+    <g class="bracket-line">
+      <path d="M 608,24 L 630,24 L 630,68 L 608,68 M 630,46 L 664,46" />
+      <path d="M 608,118 L 630,118 L 630,162 L 608,162 M 630,140 L 664,140" />
+      <path d="M 704,46 L 728,46 L 728,140 L 704,140 M 728,93 L 832,93" />
+      <path d="M 608,204 L 630,204 L 630,248 L 608,248 M 630,226 L 664,226" />
+      <path d="M 704,226 L 724,226 L 724,212 L 748,212" />
+      <path d="M 704,258 L 748,258" />
+      <path d="M 788,212 L 806,212 L 806,258 L 788,258 M 806,235 L 832,235" />
+      <path d="M 872,235 L 892,235 L 892,222 L 916,222" />
+      <path d="M 872,93 L 966,93 L 966,222 L 956,222 M 966,154 L 984,154" />
+    </g>
+
+    
+    <rect id="m1" x="568" y="15" width="40" height="18" class="match-box" />
+    <rect id="m2" x="568" y="59" width="40" height="18" class="match-box" />
+    <rect id="m3" x="568" y="109" width="40" height="18" class="match-box" />
+    <rect id="m4" x="568" y="153" width="40" height="18" class="match-box" />
+    <rect id="m7" x="664" y="37" width="40" height="18" class="match-box" />
+    <rect id="m8" x="664" y="131" width="40" height="18" class="match-box" />
+    <rect id="m11" x="832" y="84" width="40" height="18" class="match-box" />
+    <rect id="m5" x="568" y="195" width="40" height="18" class="match-box" />
+    <rect id="m6" x="568" y="239" width="40" height="18" class="match-box" />
+    <rect id="m9" x="664" y="217" width="40" height="18" class="match-box" />
+    <rect id="m10" x="664" y="249" width="40" height="18" class="match-box" />
+    <rect id="m12" x="748" y="203" width="40" height="18" class="match-box" />
+    <rect id="m13" x="748" y="249" width="40" height="18" class="match-box" />
+    <rect id="m14" x="832" y="226" width="40" height="18" class="match-box" />
+    <rect id="m15" x="916" y="213" width="40" height="18" class="match-box" />
+    <rect id="finals" x="1006" y="152" width="40" height="18" class="match-box" />
+
+    
+    <use id="active-current-pin" href="#pin-current" />
+    <use id="active-winner-pin" href="#pin-winner" />
+    <use id="active-loser-pin" href="#pin-loser" />
+  </g>
+
+  
+  <script type="application/ecmascript">
+    // 1. 定義雙敗淘汰賽程陣列/對照表 (對應節點 ID 與顯示文字)
+    const BRACKET_RULES = {
+      1:  { cur: "m1",  win: "m7",     winTxt: "Upper Bracket - Round 2 - Match 7",  lose: "m9",  loseTxt: "Lower Bracket - Round 2 - Match 5" },
+      2:  { cur: "m2",  win: "m7",     winTxt: "Upper Bracket - Round 2 - Match 7",  lose: "m9",  loseTxt: "Lower Bracket - Round 2 - Match 5" },
+      3:  { cur: "m3",  win: "m8",     winTxt: "Upper Bracket - Round 2 - Match 8",  lose: "m10", loseTxt: "Lower Bracket - Round 2 - Match 6" },
+      4:  { cur: "m4",  win: "m8",     winTxt: "Upper Bracket - Round 2 - Match 8",  lose: "m10", loseTxt: "Lower Bracket - Round 2 - Match 6" },
+      5:  { cur: "m5",  win: "m9",     winTxt: "Lower Bracket - Round 2 - Match 9",  lose: null,  loseTxt: "" },
+      6:  { cur: "m6",  win: "m10",    winTxt: "Lower Bracket - Round 2 - Match 10", lose: null,  loseTxt: "" },
+      7:  { cur: "m7",  win: "m11",    winTxt: "Upper Bracket - Round 4 - Match 11", lose: "m13", loseTxt: "Lower Bracket - Round 3 - Match 13" },
+      8:  { cur: "m8",  win: "m11",    winTxt: "Upper Bracket - Round 4 - Match 11", lose: "m12", loseTxt: "Lower Bracket - Round 3 - Match 12" },
+      9:  { cur: "m9",  win: "m12",    winTxt: "Lower Bracket - Round 3 - Match 12", lose: null,  loseTxt: "" },
+      10: { cur: "m10", win: "m13",    winTxt: "Lower Bracket - Round 3 - Match 13", lose: null,  loseTxt: "" },
+      11: { cur: "m11", win: "finals", winTxt: "Finals",                             lose: "m15", loseTxt: "Lower Bracket - Round 5 - Match 15" },
+      12: { cur: "m12", win: "m14",    winTxt: "Lower Bracket - Round 4 - Match 14", lose: null,  loseTxt: "" },
+      13: { cur: "m13", win: "m14",    winTxt: "Lower Bracket - Round 4 - Match 14", lose: null,  loseTxt: "" },
+      14: { cur: "m14", win: "m15",    winTxt: "Lower Bracket - Round 5 - Match 15", lose: null,  loseTxt: "" },
+      15: { cur: "m15", win: "finals", winTxt: "Finals",                             lose: null,  loseTxt: "" },
+      16: { cur: "finals", win: null,  winTxt: "Tournament Champion",                lose: null,  loseTxt: "" }
+    };
+
+    // 2. 自動從 SVG 方塊讀取 x, y, width, height 並計算圖釘錨點
+    function movePinToNode(pinId, nodeId) {
+      const pin = document.getElementById(pinId);
+      if (!nodeId) {
+        pin.setAttribute("display", "none");
+        return;
+      }
+      const box = document.getElementById(nodeId);
+      if (!box) return;
+
+      const x = parseFloat(box.getAttribute("x")) + parseFloat(box.getAttribute("width")) / 2;
+      const y = parseFloat(box.getAttribute("y")) + 7; // 圖釘尖端落在方塊上方偏中心位置
+      pin.setAttribute("transform", `translate(${x}, ${y})`);
+      pin.setAttribute("display", "inline");
+    }
+
+    // 3. 切換目前場次主函式
+    function renderMatch(matchNum) {
+      const data = BRACKET_RULES[matchNum];
+      if (!data) return;
+
+      // 移動圖釘
+      movePinToNode("active-current-pin", data.cur);
+      movePinToNode("active-winner-pin", data.win);
+      movePinToNode("active-loser-pin", data.lose);
+
+      // 更新勝方文字
+      document.getElementById("winner-text").textContent = data.winTxt;
+
+      // 更新敗方文字與圖示 (若 lose 為 null 則切換為淘汰樣式)
+      const loserTitle = document.getElementById("loser-title");
+      const loserText = document.getElementById("loser-text");
+      const loserLegend = document.getElementById("loser-legend-pin");
+
+      if (data.lose) {
+        loserTitle.textContent = "LOSER advances to:";
+        loserTitle.setAttribute("y", "136");
+        loserTitle.setAttribute("class", "label-title");
+        loserText.textContent = data.loseTxt;
+        loserLegend.setAttribute("display", "inline");
+      } else {
+        loserTitle.textContent = "LOSER is eliminated";
+        loserTitle.setAttribute("y", "151"); // 單行垂直置中
+        loserTitle.setAttribute("class", "label-bold");
+        loserText.textContent = "";
+        loserLegend.setAttribute("display", "none");
+      }
+    }
+
+    // 4. 支援從網址參數讀取 (例如 bracket.svg?match=10) 或定時向區網 API 輪詢
+    const params = new URLSearchParams(window.location.search);
+    const initialMatch = parseInt(params.get("match")) || 1;
+    renderMatch(initialMatch);
+
+    // 若要定時抓取 Cheesy-arena 或區網 JSON 狀態，可取消下方註解：
+    /*
+    setInterval(async () =&gt; {
+      try {
+        const res = await fetch("http://192.168.1.100:8080/api/current-match");
+        const json = await res.json(); // 假設回傳 { "matchNumber": 10 }
+        renderMatch(json.matchNumber);
+      } catch (e) {}
+    }, 1000);
+    */
+  </script>
+</svg>

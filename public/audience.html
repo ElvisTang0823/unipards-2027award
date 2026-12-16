@@ -121,10 +121,16 @@
         <div id="finalScore">
           <div id="finalResultIndicators">
             <div class="final-result-indicator-slot">
-              <div class="final-result-indicator" id="leftFinalResultIndicator"></div>
+              <div class="final-result-indicator" id="leftFinalResultIndicator">
+                <img src="/assets/scoreboard/winLOGO.png" class="win-indicator">
+                <div></div>
+              </div>
             </div>
             <div class="final-result-indicator-slot">
-              <div class="final-result-indicator" id="rightFinalResultIndicator"></div>
+              <div class="final-result-indicator" id="rightFinalResultIndicator">
+                <img src="/assets/scoreboard/winLOGO.png" class="win-indicator">
+                <div></div>
+              </div>
             </div>
           </div>
           <div class="final-score-row">
@@ -223,6 +229,10 @@
             <div class="final-footer" id="finalMatchName">&nbsp;</div>
           </div>
           <div id="finalTiebreakReason"></div>
+          <div id="matchResultQrcode">
+            <img id="matchResultQrImage" alt="QR code for detailed match results"/>
+            <div id="matchResultQrLabel">Scan for detailed match results</div>
+          </div>
         </div>
       </div>
       <div id="bracket">
@@ -278,6 +288,7 @@
     <script src="/static/js/lib/handlebars-1.3.0.js"></script>
     <script src="/static/js/lib/bootstrap.bundle.min.js"></script>
     <script src="/static/js/match_timing.js"></script>
+    <script src="/js/qrcode-generator.js"></script>
     <script src="/js/audience.js"></script>
   </body>
 </html>
