@@ -10,13 +10,12 @@ body { margin: 0; background: #2a2a2a; color: #d8d8d8; font-family: Arial, "Micr
 .toggle-button, .back-link, .scene-button, .item-toggle, .transition-button { border: 1px solid #555; border-radius: 2px; color: #eee; font-weight: 600; cursor: pointer; text-decoration: none; }
 .toggle-button, .back-link { padding: 8px 12px; background: #3a3a3a; }
 .toggle-button.active { background: #238636; }
-.live-button, .replay-button, .replay-action { min-height: 34px; border: 1px solid #555; border-radius: 2px; background: #3a3a3a; color: #fff; font-weight: 700; cursor: pointer; }
-.live-button.active { background: #b42332; animation: live-pulse 1s infinite alternate; }
+.replay-button, .replay-action { min-height: 34px; border: 1px solid #555; border-radius: 2px; background: #3a3a3a; color: #fff; font-weight: 700; cursor: pointer; }
 .replay-button.active { background: #238636; }
 .replay-action:disabled { cursor: not-allowed; opacity: .45; }
 .replay-settings { background: #242424; border: 1px solid #4a4a4a; }
 .replay-settings summary { height: 32px; padding: 8px 10px; cursor: pointer; background: #383838; }
-.replay-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)) minmax(180px, 1fr) 170px auto; gap: 8px; align-items: end; padding: 8px; }
+.replay-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)) repeat(2, minmax(150px, 1fr)) 170px auto; gap: 8px; align-items: end; padding: 8px; }
 .replay-settings-grid label { display: grid; gap: 4px; font-size: .82rem; }
 .replay-settings-grid select, .replay-settings-grid input[type="number"] { height: 34px; border: 1px solid #555; background: #303030; color: #fff; }
 .replay-check { height: 34px; display: flex !important; align-items: center; gap: 6px; }

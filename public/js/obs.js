@@ -11,7 +11,8 @@ let replayConfig = {
   mediaSourceName: '',
   replaySceneName: '',
   autoSwitchScene: true,
-  loadDelayMs: 500
+  loadDelayMs: 500,
+  replaySeconds: 60
 };
 
 function connectSocket() {
@@ -110,9 +111,6 @@ function renderState() {
   const studioToggle = document.getElementById('studioToggle');
   studioToggle.textContent = `工作室模式：${studioModeEnabled ? '開啟' : '關閉'}`;
   studioToggle.classList.toggle('active', studioModeEnabled);
-  const liveButton = document.getElementById('liveToggle');
-  liveButton.textContent = obsState.streamActive ? 'LIVE ●' : 'LIVE';
-  liveButton.classList.toggle('active', obsState.streamActive === true);
   const replayButton = document.getElementById('replayBufferToggle');
   replayButton.textContent = obsState.replayBufferActive ? 'REPLAY BUFFER ●' : 'REPLAY BUFFER';
   replayButton.classList.toggle('active', obsState.replayBufferActive === true);
@@ -199,12 +197,6 @@ document.getElementById('studioToggle').addEventListener('click', () => {
 
 document.getElementById('transitionButton').addEventListener('click', () => {
   sendMessage({ e: 'obs-transition' });
-});
-
-document.getElementById('liveToggle').addEventListener('click', () => {
-  const starting = !obsState.streamActive;
-  if (!window.confirm(starting ? '確定開始直播推流？' : '確定停止直播推流？')) return;
-  sendMessage({ type: 'obs:setStream', active: starting });
 });
 
 document.getElementById('replayBufferToggle').addEventListener('click', () => {
@@ -487,6 +479,7 @@ function renderReplaySettings() {
   sceneSelect.value = selectedSceneName;
   document.getElementById('replayAutoSwitch').checked = replayConfig.autoSwitchScene !== false;
   document.getElementById('replayLoadDelay').value = String(replayConfig.loadDelayMs ?? 500);
+  document.getElementById('replaySeconds').value = String(replayConfig.replaySeconds ?? 60);
 }
 
 function renderReplayMediaSources(inputs) {
@@ -540,7 +533,8 @@ document.getElementById('saveReplayConfig').addEventListener('click', async () =
     mediaSourceName: document.getElementById('replayMediaSource').value,
     replaySceneName: document.getElementById('replayScene').value,
     autoSwitchScene: document.getElementById('replayAutoSwitch').checked,
-    loadDelayMs: Math.min(30000, Math.max(0, Number(document.getElementById('replayLoadDelay').value) || 0))
+    loadDelayMs: Math.min(30000, Math.max(0, Number(document.getElementById('replayLoadDelay').value) || 0)),
+    replaySeconds: Math.min(3600, Math.max(1, Number(document.getElementById('replaySeconds').value) || 60))
   };
   try {
     const response = await fetch('/api/obs/replay-config', {

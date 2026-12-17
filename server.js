@@ -98,13 +98,14 @@ const MIME_TYPES = {
 
 function normalizeObsReplayConfig(config) {
   if (!config || typeof config !== 'object') {
-    return { mediaSourceName: '', replaySceneName: '', autoSwitchScene: true, loadDelayMs: 500 };
+    return { mediaSourceName: '', replaySceneName: '', autoSwitchScene: true, loadDelayMs: 500, replaySeconds: 60 };
   }
   return {
     mediaSourceName: typeof config.mediaSourceName === 'string' ? config.mediaSourceName : '',
     replaySceneName: typeof config.replaySceneName === 'string' ? config.replaySceneName : '',
     autoSwitchScene: config.autoSwitchScene !== false,
-    loadDelayMs: Math.min(30000, Math.max(0, Number(config.loadDelayMs) || 500))
+    loadDelayMs: Math.min(30000, Math.max(0, Number(config.loadDelayMs) || 500)),
+    replaySeconds: Math.min(3600, Math.max(1, Number(config.replaySeconds) || 60))
   };
 }
 
@@ -1035,6 +1036,9 @@ async function handleRequest(request, response) {
       };
       fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
       obsBridge.setReplayConfig(data.obsReplayConfig);
+      await obsBridge.setReplayDuration(data.obsReplayConfig.replaySeconds).catch((error) => {
+        console.warn(`Failed to apply replay duration: ${error.message}`);
+      });
       broadcast({ type: 'obs:replayConfigUpdated', config: data.obsReplayConfig });
       jsonResponse(response, 200, { success: true, config: data.obsReplayConfig });
     } catch (error) {

@@ -15,7 +15,8 @@ class ObsBridge {
       mediaSourceName: typeof replayConfig.mediaSourceName === 'string' ? replayConfig.mediaSourceName : '',
       replaySceneName: typeof replayConfig.replaySceneName === 'string' ? replayConfig.replaySceneName : '',
       autoSwitchScene: replayConfig.autoSwitchScene !== false,
-      loadDelayMs: Math.min(30000, Math.max(0, Number(replayConfig.loadDelayMs) || 500))
+      loadDelayMs: Math.min(30000, Math.max(0, Number(replayConfig.loadDelayMs) || 500)),
+      replaySeconds: Math.min(3600, Math.max(1, Number(replayConfig.replaySeconds) || 60))
     };
     this.state = {
       status: url ? 'disconnected' : 'not-configured',
@@ -214,8 +215,36 @@ class ObsBridge {
       mediaSourceName: typeof config.mediaSourceName === 'string' ? config.mediaSourceName : '',
       replaySceneName: typeof config.replaySceneName === 'string' ? config.replaySceneName : '',
       autoSwitchScene: config.autoSwitchScene !== false,
-      loadDelayMs: Math.min(30000, Math.max(0, Number(config.loadDelayMs) || 500))
+      loadDelayMs: Math.min(30000, Math.max(0, Number(config.loadDelayMs) || 500)),
+      replaySeconds: Math.min(3600, Math.max(1, Number(config.replaySeconds) || 60))
     };
+  }
+
+  async setReplayDuration(seconds) {
+    if (this.state.status !== 'connected') throw new Error('OBS is not connected');
+    const replaySeconds = Math.min(3600, Math.max(1, Number(seconds) || 60));
+    const wasActive = this.state.replayBufferActive;
+    if (wasActive) await this.setReplayBufferActive(false);
+
+    for (const category of ['SimpleOutput', 'AdvOut']) {
+      await this.obs.call('SetProfileParameter', {
+        parameterCategory: category,
+        parameterName: 'RecRB',
+        parameterValue: 'true'
+      }).catch(() => {});
+      await this.obs.call('SetProfileParameter', {
+        parameterCategory: category,
+        parameterName: 'RecRBTime',
+        parameterValue: String(replaySeconds)
+      });
+    }
+
+    if (wasActive) {
+      await this.setReplayBufferActive(true).catch((error) => {
+        console.warn(`Failed to restart replay buffer after duration change: ${error.message}`);
+      });
+    }
+    this.replayConfig.replaySeconds = replaySeconds;
   }
 
   async setStreamActive(active) {

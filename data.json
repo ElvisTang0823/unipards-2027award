@@ -47,9 +47,10 @@
   ],
   "obsMacros": [],
   "obsReplayConfig": {
-    "mediaSourceName": "",
-    "replaySceneName": "FMS_Score",
+    "mediaSourceName": "媒體",
+    "replaySceneName": "Replay",
     "autoSwitchScene": true,
-    "loadDelayMs": 500
+    "loadDelayMs": 500,
+    "replaySeconds": 15
   }
 }

@@ -14,7 +14,6 @@
       </div>
       <button id="previewToggle" type="button" class="toggle-button">開啟預覽</button>
       <button id="studioToggle" type="button" class="toggle-button">工作室模式：關閉</button>
-      <button id="liveToggle" type="button" class="live-button">LIVE</button>
       <button id="replayBufferToggle" type="button" class="replay-button">REPLAY BUFFER</button>
       <button id="saveReplayButton" type="button" class="replay-action" disabled>💾 儲存重播</button>
       <button id="saveAutoReplayButton" type="button" class="replay-action" disabled>🎬 儲存並自動重播</button>
@@ -28,6 +27,7 @@
         <label>重播目標場景<select id="replayScene"><option value="">不設定</option></select></label>
         <label class="replay-check"><input id="replayAutoSwitch" type="checkbox" checked>儲存後切換至重播場景</label>
         <label>寫入緩衝延遲（ms）<input id="replayLoadDelay" type="number" min="0" max="30000" value="500"></label>
+        <label>重播秒數<input id="replaySeconds" type="number" min="1" max="3600" value="60"></label>
         <button id="saveReplayConfig" type="button" class="replay-save">儲存設定</button>
       </div>
     </details>
