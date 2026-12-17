@@ -10,6 +10,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "obs-websocket-js": "^5.0.8",
     "ws": "^8.18.3"
   }
 }

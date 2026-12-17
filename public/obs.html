@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>OBS 控制台</title>
+  <link rel="stylesheet" href="/css/obs.css">
+</head>
+<body>
+  <main class="obs-page">
+    <header class="status-bar">
+      <div class="connection-status">
+        <span id="obsStatusLight" class="status-light"></span>
+        <strong id="obsStatusText">OBS 未連線</strong>
+      </div>
+      <button id="previewToggle" type="button" class="toggle-button">開啟預覽</button>
+      <button id="studioToggle" type="button" class="toggle-button">工作室模式：關閉</button>
+      <button id="liveToggle" type="button" class="live-button">LIVE</button>
+      <button id="replayBufferToggle" type="button" class="replay-button">REPLAY BUFFER</button>
+      <button id="saveReplayButton" type="button" class="replay-action" disabled>💾 儲存重播</button>
+      <button id="saveAutoReplayButton" type="button" class="replay-action" disabled>🎬 儲存並自動重播</button>
+      <a class="back-link" href="/ctrl">返回控制台</a>
+    </header>
+
+    <details class="replay-settings">
+      <summary>自動重播設定</summary>
+      <div class="replay-settings-grid">
+        <label>重播媒體來源<select id="replayMediaSource"><option value="">不設定</option></select></label>
+        <label>重播目標場景<select id="replayScene"><option value="">不設定</option></select></label>
+        <label class="replay-check"><input id="replayAutoSwitch" type="checkbox" checked>儲存後切換至重播場景</label>
+        <label>寫入緩衝延遲（ms）<input id="replayLoadDelay" type="number" min="0" max="30000" value="500"></label>
+        <button id="saveReplayConfig" type="button" class="replay-save">儲存設定</button>
+      </div>
+    </details>
+
+    <section class="preview-grid" aria-label="OBS 雙視窗預覽">
+      <div class="preview-pane preview-pane-preview">
+        <h2>PREVIEW</h2>
+        <img id="previewImage" alt="OBS Preview">
+      </div>
+      <button id="transitionButton" type="button" class="transition-button">TRANSITION</button>
+      <div class="preview-pane preview-pane-program">
+        <h2>PROGRAM</h2>
+        <img id="programImage" alt="OBS Program">
+      </div>
+    </section>
+
+    <section class="obs-dock" aria-label="OBS 場景與圖層控制">
+      <div class="dock-panel scenes-panel">
+        <h2>Scenes</h2>
+        <div id="sceneButtons" class="scene-buttons"></div>
+      </div>
+
+      <div class="dock-panel sources-panel">
+        <h2>Sources</h2>
+        <div id="sceneItems" class="scene-items">
+          <p class="empty-state">請先選擇場景</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="macro-panel" aria-label="自定義 Macro 巨集">
+      <div class="macro-panel-header">
+        <h2>Custom Macros</h2>
+        <button id="addMacroButton" type="button" class="macro-add">+ 新增巨集</button>
+      </div>
+      <div id="macroGrid" class="macro-grid"></div>
+    </section>
+
+    <dialog id="macroEditor" class="macro-editor">
+      <form id="macroEditorForm" method="dialog">
+        <div class="macro-editor-header">
+          <h2 id="macroEditorTitle">新增 Macro</h2>
+          <button id="closeMacroEditor" type="button" class="macro-icon-button" aria-label="關閉">✕</button>
+        </div>
+        <div class="macro-meta">
+          <label>按鈕名稱<input id="macroLabel" type="text" maxlength="80" required></label>
+          <label>按鈕顏色<input id="macroColor" type="color" value="#e67e22"></label>
+          <div id="macroColorPresets" class="macro-color-presets" aria-label="預設顏色">
+            <button type="button" data-color="#e67e22"></button>
+            <button type="button" data-color="#3498db"></button>
+            <button type="button" data-color="#27ae60"></button>
+            <button type="button" data-color="#9b59b6"></button>
+            <button type="button" data-color="#c0392b"></button>
+          </div>
+        </div>
+        <div class="macro-steps-header">
+          <h3>執行步驟</h3>
+          <button id="addMacroStep" type="button" class="macro-add">+ 新增步驟</button>
+        </div>
+        <div id="macroSteps" class="macro-steps"></div>
+        <div class="macro-editor-actions">
+          <button id="cancelMacroEditor" type="button" class="macro-secondary">取消</button>
+          <button type="submit" class="macro-save">儲存 Macro</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="/js/obs.js" defer></script>
+</body>
+</html>

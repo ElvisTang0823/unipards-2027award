@@ -4,7 +4,7 @@
 
 專案已附 Node.js 執行檔。將整個專案資料夾複製到另一台電腦，雙擊 `Start NKS Award.bat` 即可啟動；目標電腦不需安裝 Node.js、npm 或其他插件。請勿只複製 `server.js`，`node.exe`、`node_modules/`、`data.json` 與 `public/` 都必須保留。
 
-如需限制存取，將 `.env.example` 複製為 `.env` 並設定只有工作人員知道的 `AUTH_PASSWORD`；控制台、按鈕控制台、Audience 控制頁與司儀頁會要求此密碼。若 `AUTH_PASSWORD` 留空或未設定，則不啟用密碼，以上頁面可直接瀏覽。`.env` 已加入 Git 忽略清單，請勿提交密碼。
+如需限制存取，將 `.env.example` 複製為 `.env` 並設定只有工作人員知道的 `AUTH_PASSWORD`；控制台、按鈕控制台、OBS 控制台、Audience 控制頁與司儀頁會要求此密碼。若 `AUTH_PASSWORD` 留空或未設定，則不啟用密碼，以上頁面可直接瀏覽。`.env` 已加入 Git 忽略清單，請勿提交密碼。
 
 啟動後可在本機開啟 `http://localhost:3000/ctrl`。若要使用外部觸發 API，請在 `.env` 設定 `EXT_API_TOKEN`。
 
@@ -16,9 +16,11 @@
 AUTH_PASSWORD=replace-with-a-long-random-password
 EXT_API_TOKEN=replace-with-a-long-random-token
 CHEESY_ARENA_DISPLAY_ID=replace-with-a-valid-audience-display-id
+OBS_WS_URL=ws://127.0.0.1:4455
+OBS_WS_PASSWORD=
 ```
 
-`AUTH_PASSWORD` 可留空；空值代表不啟用頁面密碼，非空才會保護 `/ctrl`、`/buttons` 與 `/mc`。`EXT_API_TOKEN` 未設定時外部觸發 API 會拒絕請求。設定後啟動伺服器：
+`AUTH_PASSWORD` 可留空；空值代表不啟用頁面密碼，非空才會保護 `/ctrl`、`/buttons`、`/obs` 與 `/mc`。`EXT_API_TOKEN` 未設定時外部觸發 API 會拒絕請求。設定後啟動伺服器：
 
 ```powershell
 node server.js
@@ -45,6 +47,7 @@ node server.js
 
 - 控制台：`http://localhost:3000/ctrl`
 - 按鈕控制台（純按鈕操作）：`http://localhost:3000/buttons`
+- OBS 控制台：`http://localhost:3000/obs`
 - Audience 控制頁：`http://localhost:3000/audience-controls`
 - OBS 下方 overlay：`http://localhost:3000/overlay?where=down`
 - Audience 顯示：`http://localhost:3000/audience`
@@ -54,9 +57,13 @@ node server.js
 
 伺服器啟動後會顯示區網網址，可供同一網路的設備使用。
 
+OBS 控制台可建立並持久化自定義 Macro；執行與設定會透過既有經 `AUTH_PASSWORD` 驗證的同源 WebSocket 與 `/api/obs/macros` API 使用。
+
+OBS 控制台也可控制推流與重播緩衝；重播設定與巨集動作持久化於 `data.json`，自動重播會更新媒體來源的 `local_file` 並依設定切換至目標場景。
+
 控制台與按鈕控制台可同步切換 Overlay 上下位置；Overlay 的字卡、儀式綵帶、浮水印與跑馬燈會一起移動。`?top`、`?position=top` 或 `?where=up` 可設定頁面初始顯示於上方，`?where=down` 則設定於下方；跑馬燈會依目前 Overlay 位置顯示。
 
-當 `AUTH_PASSWORD` 非空時，`/ctrl`、`/buttons`、`/audience-controls`、`/mc` 及其 HTML 直連都由伺服器端 session 驗證保護，登入有效期為 8 小時；隱藏或修改瀏覽器頁面元素不能略過驗證。控制台資料寫入與 WebSocket 控制訊息也需要有效登入。一般 HTTP 連線不會加密密碼或 Cookie，若在不可信任的網路使用，請先部署於 HTTPS 反向代理後方。
+當 `AUTH_PASSWORD` 非空時，`/ctrl`、`/buttons`、`/obs`、`/audience-controls`、`/mc` 及其 HTML 直連都由伺服器端 session 驗證保護，登入有效期為 8 小時；隱藏或修改瀏覽器頁面元素不能略過驗證。控制台資料寫入與 WebSocket 控制訊息也需要有效登入。一般 HTTP 連線不會加密密碼或 Cookie，若在不可信任的網路使用，請先部署於 HTTPS 反向代理後方。
 
 伺服器使用 Node.js 原生 HTTP 與 `ws` WebSocket relay；控制台、Overlay 與 MC 以原生 WebSocket 連線，不載入 Socket.IO、GSAP 或 Pixi CDN。字卡觸發只傳送類型、資料 ID 與階段碼，Overlay/MC 以啟動時讀取的名單還原顯示內容。
 

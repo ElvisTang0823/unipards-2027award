@@ -11,6 +11,7 @@ const {
   buildMatchPlayWebSocketUrl,
   createArenaState
 } = require('./arena-state');
+const { ObsBridge } = require('./obs-bridge');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -40,6 +41,8 @@ const AUTH_PASSWORD = process.env.AUTH_PASSWORD || '';
 const AUTH_ENABLED = AUTH_PASSWORD.length > 0;
 const CHEESY_ARENA_PROTOCOL = process.env.CHEESY_ARENA_PROTOCOL || 'ws';
 const CHEESY_ARENA_DISPLAY_ID = process.env.CHEESY_ARENA_DISPLAY_ID || '';
+const OBS_WS_URL = process.env.OBS_WS_URL || '';
+const OBS_WS_PASSWORD = process.env.OBS_WS_PASSWORD || '';
 const AUTH_SESSION_TTL = 8 * 60 * 60 * 1000;
 const MAX_REQUEST_BYTES = 1024 * 1024;
 const MAX_TEAM_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -92,6 +95,48 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon'
 };
+
+function normalizeObsReplayConfig(config) {
+  if (!config || typeof config !== 'object') {
+    return { mediaSourceName: '', replaySceneName: '', autoSwitchScene: true, loadDelayMs: 500 };
+  }
+  return {
+    mediaSourceName: typeof config.mediaSourceName === 'string' ? config.mediaSourceName : '',
+    replaySceneName: typeof config.replaySceneName === 'string' ? config.replaySceneName : '',
+    autoSwitchScene: config.autoSwitchScene !== false,
+    loadDelayMs: Math.min(30000, Math.max(0, Number(config.loadDelayMs) || 500))
+  };
+}
+
+function normalizeObsMacros(obsMacros) {
+  if (!Array.isArray(obsMacros)) return [];
+  return obsMacros.slice(0, 200).filter((macro) => macro && typeof macro === 'object').map((macro, index) => {
+    const id = typeof macro.id === 'string' && macro.id ? macro.id : `macro_${Date.now()}_${index + 1}`;
+    const label = typeof macro.label === 'string' ? macro.label.slice(0, 80) : `Macro ${index + 1}`;
+    const color = /^#[0-9a-f]{6}$/i.test(String(macro.color || '')) ? String(macro.color) : '#e67e22';
+    const steps = Array.isArray(macro.steps) ? macro.steps.slice(0, 100).map((step) => {
+      if (!step || typeof step !== 'object') return { type: 'delay', ms: 0 };
+      if (step.type === 'setPreviewScene' || step.type === 'setProgramScene') {
+        return { type: step.type, sceneName: typeof step.sceneName === 'string' ? step.sceneName : '' };
+      }
+      if (step.type === 'triggerTransition') return { type: 'triggerTransition' };
+      if (step.type === 'saveAndAutoReplay') return { type: 'saveAndAutoReplay' };
+      if (step.type === 'setSourceVisible') {
+        return {
+          type: 'setSourceVisible',
+          sceneName: typeof step.sceneName === 'string' ? step.sceneName : '',
+          sourceName: typeof step.sourceName === 'string' ? step.sourceName : '',
+          visible: step.visible !== false
+        };
+      }
+      if (step.type === 'delay') {
+        return { type: 'delay', ms: Math.min(30000, Math.max(0, Number(step.ms) || 0)) };
+      }
+      return { type: 'delay', ms: 0 };
+    }) : [];
+    return { id, label, color, steps };
+  });
+}
 
 function normalizeSponsorSlides(sponsorSlides) {
   if (sponsorSlides === undefined) return [];
@@ -177,6 +222,8 @@ function loadData() {
       awards: Array.isArray(data.awards) ? data.awards : [],
       tickerLines: Array.isArray(data.tickerLines) ? data.tickerLines : [],
       sponsorSlides,
+      obsMacros: normalizeObsMacros(data.obsMacros),
+      obsReplayConfig: normalizeObsReplayConfig(data.obsReplayConfig),
       ceremonies: ceremonies.filter((item) => item && typeof item === 'object').map((item, index) => ({
         id: typeof item.id === 'string' && item.id ? item.id : `ceremony_${index + 1}`,
         title: typeof item.title === 'string' ? item.title : '',
@@ -187,7 +234,15 @@ function loadData() {
     return normalizedData;
   } catch (error) {
     console.warn(`Failed to load data.json: ${error.message}`);
-    return { guests: [], awards: [], tickerLines: [], sponsorSlides: [], ceremonies: [] };
+    return {
+      guests: [],
+      awards: [],
+      tickerLines: [],
+      sponsorSlides: [],
+      obsMacros: [],
+      obsReplayConfig: normalizeObsReplayConfig(),
+      ceremonies: []
+    };
   }
 }
 
@@ -234,6 +289,13 @@ function broadcast(message) {
     if (client.readyState === WebSocket.OPEN) client.send(payload);
   }
 }
+
+const obsBridge = new ObsBridge({
+  url: OBS_WS_URL,
+  password: OBS_WS_PASSWORD,
+  broadcast,
+  replayConfig: normalizeObsReplayConfig(data.obsReplayConfig)
+});
 
 function updateArenaConnectionStatus(status) {
   arenaConnectionStatus = { status };
@@ -920,6 +982,8 @@ async function handleRequest(request, response) {
     ['/ctrl.html', '/ctrl'],
     ['/buttons', '/buttons'],
     ['/buttons.html', '/buttons'],
+    ['/obs', '/obs'],
+    ['/obs.html', '/obs'],
     ['/audience-controls', '/audience-controls'],
     ['/audience-controls.html', '/audience-controls'],
     ['/mc', '/mc'],
@@ -933,17 +997,49 @@ async function handleRequest(request, response) {
     }
   }
 
-  if (request.method === 'POST' && ['/api/data', '/api/save', '/api/backup'].includes(pathname) && !hasAllowedOrigin(request)) {
+  if (request.method === 'POST' && ['/api/data', '/api/save', '/api/backup', '/api/obs/macros', '/api/obs/replay-config'].includes(pathname) && !hasAllowedOrigin(request)) {
     jsonResponse(response, 403, { error: 'Cross-origin request rejected' });
     return;
   }
-  if (request.method === 'POST' && ['/api/data', '/api/save', '/api/backup'].includes(pathname) && AUTH_ENABLED && !isAuthenticated(request)) {
+  if (request.method === 'POST' && ['/api/data', '/api/save', '/api/backup', '/api/obs/macros', '/api/obs/replay-config'].includes(pathname) && AUTH_ENABLED && !isAuthenticated(request)) {
     jsonResponse(response, 401, { error: 'Authentication required' });
     return;
   }
 
   if (request.method === 'GET' && pathname === '/api/data') {
     jsonResponse(response, 200, data);
+    return;
+  }
+  if (request.method === 'POST' && pathname === '/api/obs/macros') {
+    try {
+      const body = await readRequestJson(request);
+      data = {
+        ...data,
+        obsMacros: normalizeObsMacros(body.obsMacros)
+      };
+      fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+      broadcast({ e: 'd', d: data });
+      broadcast({ type: 'obs:macrosUpdated', macros: data.obsMacros });
+      jsonResponse(response, 200, { success: true, macros: data.obsMacros });
+    } catch (error) {
+      jsonResponse(response, error.status || 500, { error: error.message });
+    }
+    return;
+  }
+  if (request.method === 'POST' && pathname === '/api/obs/replay-config') {
+    try {
+      const body = await readRequestJson(request);
+      data = {
+        ...data,
+        obsReplayConfig: normalizeObsReplayConfig(body)
+      };
+      fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+      obsBridge.setReplayConfig(data.obsReplayConfig);
+      broadcast({ type: 'obs:replayConfigUpdated', config: data.obsReplayConfig });
+      jsonResponse(response, 200, { success: true, config: data.obsReplayConfig });
+    } catch (error) {
+      jsonResponse(response, error.status || 500, { error: error.message });
+    }
     return;
   }
   if (request.method === 'POST' && pathname === '/api/data') {
@@ -959,6 +1055,8 @@ async function handleRequest(request, response) {
         awards: Array.isArray(nextData.awards) ? nextData.awards : [],
         tickerLines: Array.isArray(nextData.tickerLines) ? nextData.tickerLines : [],
         sponsorSlides: normalizeSponsorSlides(nextData.sponsorSlides),
+        obsMacros: normalizeObsMacros(nextData.obsMacros),
+        obsReplayConfig: normalizeObsReplayConfig(nextData.obsReplayConfig),
         ceremonies: Array.isArray(nextData.ceremonies) ? nextData.ceremonies
           .filter((item) => item && typeof item === 'object')
           .map((item, index) => ({
@@ -971,6 +1069,7 @@ async function handleRequest(request, response) {
             : []
       };
       delete data.ceremony;
+      obsBridge.setReplayConfig(data.obsReplayConfig);
       if (ceremonyVisible && !data.ceremonies.some((item) => item.id === activeCeremonyId)) {
         ceremonyVisible = false;
         activeCeremonyId = '';
@@ -1140,6 +1239,7 @@ async function handleRequest(request, response) {
     '/': 'ctrl.html',
     '/ctrl': 'ctrl.html',
     '/buttons': 'buttons.html',
+    '/obs': 'obs.html',
     '/audience-controls': 'audience-controls.html',
     '/login': 'login.html',
     '/overlay': 'overlay.html',
@@ -1211,6 +1311,7 @@ server.on('upgrade', (request, socket, head) => {
 
 webSockets.on('connection', (client, request) => {
   clients.add(client);
+  client.obsPreview = false;
   let messageWindowStart = Date.now();
   let messageCount = 0;
   send(client, { e: 's', ...currentState });
@@ -1222,6 +1323,8 @@ webSockets.on('connection', (client, request) => {
   send(client, { e: 'arena-snapshot', d: arenaState });
   send(client, { e: 'arena-connection', ...arenaConnectionStatus });
   send(client, { e: 'audience-matchplay-status', ...matchPlayConnectionStatus });
+  send(client, { e: 'obs-state', d: obsBridge.getState() });
+  send(client, { type: 'obs:replayConfigUpdated', config: data.obsReplayConfig });
   client.on('message', (rawMessage) => {
     if (AUTH_ENABLED && !isAuthenticated(request)) return;
     const now = Date.now();
@@ -1241,6 +1344,109 @@ webSockets.on('connection', (client, request) => {
       return;
     }
     if (!message || typeof message !== 'object' || Array.isArray(message)) return;
+    if (message.type === 'obs:setStream' || message.e === 'obs-set-stream') {
+      const active = message.active === true;
+      obsBridge.setStreamActive(active).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.type === 'obs:setReplayBuffer' || message.e === 'obs-set-replay-buffer') {
+      const active = message.active === true;
+      send(client, { type: 'obs:replayCommandAccepted', active });
+      obsBridge.setReplayBufferActive(active).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.type === 'obs:saveReplay' || message.e === 'obs-save-replay') {
+      if (!obsBridge.getState().replayBufferActive) {
+        send(client, { e: 'obs-command-error', message: 'Please start the replay buffer first' });
+        return;
+      }
+      obsBridge.saveReplayBuffer().then(() => {
+        send(client, { type: 'obs:replaySaveRequested' });
+      }).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.type === 'obs:saveAndAutoReplay' || message.e === 'obs-save-auto-replay') {
+      obsBridge.triggerSaveAndAutoReplay().catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.type === 'obs:getReplayMediaSources' || message.e === 'obs-get-replay-media') {
+      obsBridge.getReplayMediaSources().then((inputs) => {
+        send(client, { type: 'obs:replayMediaSources', inputs });
+      }).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.type === 'obs:runMacro' || message.e === 'obs:runMacro') {
+      const macroId = String(message.macroId || '');
+      const macro = data.obsMacros.find((item) => item.id === macroId);
+      if (!macro) {
+        send(client, { type: 'obs:macroStatus', macroId, running: false, error: 'Macro not found' });
+        return;
+      }
+      obsBridge.runMacro(macro).catch((error) => {
+        send(client, { type: 'obs:macroStatus', macroId, running: false, error: error.message });
+      });
+      return;
+    }
+    if (message.e === 'obs-preview') {
+      client.obsPreview = message.v === 1;
+      let previewCount = 0;
+      for (const currentClient of clients) {
+        if (currentClient.obsPreview) previewCount += 1;
+      }
+      obsBridge.setPreviewActive(previewCount > 0);
+      return;
+    }
+    if (message.e === 'obs-set-preview' && typeof message.scene === 'string') {
+      obsBridge.setPreviewScene(message.scene).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.e === 'obs-set-program' && typeof message.scene === 'string') {
+      obsBridge.setProgramScene(message.scene).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.e === 'obs-set-studio' && typeof message.enabled === 'boolean') {
+      obsBridge.setStudioModeEnabled(message.enabled).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.e === 'obs-transition') {
+      obsBridge.triggerTransition().catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.e === 'obs-get-items' && typeof message.scene === 'string') {
+      obsBridge.getSceneItems(message.scene).then((items) => {
+        send(client, { e: 'obs-items', scene: message.scene, items });
+      }).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.e === 'obs-set-item'
+      && typeof message.scene === 'string'
+      && Number.isInteger(message.id)
+      && typeof message.enabled === 'boolean') {
+      obsBridge.setSceneItemEnabled(message.scene, message.id, message.enabled).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
     if (message.e === 'audience-set-mode') {
       if (!AUDIENCE_MODES.has(message.mode)) {
         send(client, { e: 'audience-command-error', message: 'Unsupported audience display mode.' });
@@ -1309,7 +1515,14 @@ webSockets.on('connection', (client, request) => {
       broadcast({ e: 'c', v: 1, i: activeCeremonyId });
     }
   });
-  client.on('close', () => clients.delete(client));
+  client.on('close', () => {
+    clients.delete(client);
+    let previewCount = 0;
+    for (const currentClient of clients) {
+      if (currentClient.obsPreview) previewCount += 1;
+    }
+    obsBridge.setPreviewActive(previewCount > 0);
+  });
   client.on('error', () => clients.delete(client));
 });
 
@@ -1331,9 +1544,9 @@ function getLocalIP() {
 server.listen(PORT, '0.0.0.0', () => {
   const localIP = getLocalIP();
   if (AUTH_ENABLED) {
-    console.log('Password protection is enabled for /ctrl, /buttons, /audience-controls and /mc.');
+    console.log('Password protection is enabled for /ctrl, /buttons, /obs, /audience-controls and /mc.');
   } else {
-    console.log('AUTH_PASSWORD is empty; /ctrl, /buttons, /audience-controls and /mc are open without login.');
+    console.log('AUTH_PASSWORD is empty; /ctrl, /buttons, /obs, /audience-controls and /mc are open without login.');
   }
   warmTeamAvatarCache(data.awards);
   console.log(`FRC award relay ready at http://${localIP}:${PORT}`);
@@ -1344,6 +1557,8 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`Audience: http://${localIP}:${PORT}/audience`);
   console.log(`Pit display: http://${localIP}:${PORT}/pit-display`);
   console.log(`MC: http://${localIP}:${PORT}/mc`);
+  console.log(`OBS control: http://${localIP}:${PORT}/obs`);
+  obsBridge.start();
   connectCheesyArena();
   connectCheesyArenaBracket();
   connectCheesyArenaMatchPlay();
