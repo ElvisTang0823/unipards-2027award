@@ -278,6 +278,61 @@ class ObsBridge {
     return (result.inputs || []).filter((input) => input.inputKind === 'ffmpeg_source');
   }
 
+  async resolveReplayMediaSource() {
+    let mediaSourceName = this.replayConfig.mediaSourceName;
+    if (!mediaSourceName) {
+      const mediaSources = await this.getReplayMediaSources();
+      if (mediaSources.length === 1) mediaSourceName = mediaSources[0].inputName;
+    }
+    return mediaSourceName;
+  }
+
+  async getReplayMediaStatus() {
+    if (this.state.status !== 'connected') throw new Error('OBS is not connected');
+    const mediaSourceName = await this.resolveReplayMediaSource();
+    if (!mediaSourceName) return { loaded: false, sourceName: '', mediaState: 'none', duration: 0, cursor: 0 };
+    const status = await this.obs.call('GetMediaInputStatus', { inputName: mediaSourceName });
+    return {
+      loaded: true,
+      sourceName: mediaSourceName,
+      mediaState: status.mediaState || 'none',
+      duration: Math.max(0, Number(status.mediaDuration) || 0),
+      cursor: Math.max(0, Number(status.mediaCursor) || 0)
+    };
+  }
+
+  async seekReplayMedia(cursorMs) {
+    if (this.state.status !== 'connected') throw new Error('OBS is not connected');
+    const mediaSourceName = await this.resolveReplayMediaSource();
+    if (!mediaSourceName) throw new Error('Replay media source is not configured');
+    const status = await this.obs.call('GetMediaInputStatus', { inputName: mediaSourceName });
+    const duration = Math.max(0, Number(status.mediaDuration) || 0);
+    const cursor = Math.min(duration, Math.max(0, Number(cursorMs) || 0));
+    await this.obs.call('SetMediaInputCursor', {
+      inputName: mediaSourceName,
+      mediaCursor: cursor
+    });
+    return { loaded: true, sourceName: mediaSourceName, mediaState: status.mediaState || 'none', duration, cursor };
+  }
+
+  async triggerReplayMediaAction(action) {
+    if (this.state.status !== 'connected') throw new Error('OBS is not connected');
+    const mediaSourceName = await this.resolveReplayMediaSource();
+    if (!mediaSourceName) throw new Error('Replay media source is not configured');
+    const actions = {
+      play: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY',
+      pause: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE',
+      restart: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART',
+      stop: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP'
+    };
+    const mediaAction = actions[action];
+    if (!mediaAction) throw new Error('Unsupported replay media action');
+    await this.obs.call('TriggerMediaInputAction', {
+      inputName: mediaSourceName,
+      mediaAction
+    });
+  }
+
   async triggerSaveAndAutoReplay() {
     if (this.state.status !== 'connected') throw new Error('OBS is not connected');
     if (!this.state.replayBufferActive) throw new Error('Please start the replay buffer first');

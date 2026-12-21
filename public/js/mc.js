@@ -5,6 +5,41 @@ const liveTitle = document.getElementById('liveTitle');
     let compactState = { t: 'n', i: '', s: 'idle' };
     let ceremonyVisible = false;
     let activeCeremonyId = '';
+    let replaySocket = null;
+    let replaySeeking = false;
+    let replayStatus = { loaded: false, duration: 0, cursor: 0, mediaState: 'none' };
+
+    function formatReplayTime(milliseconds) {
+      const safe = Math.max(0, Number(milliseconds) || 0);
+      const minutes = Math.floor(safe / 60000);
+      const seconds = Math.floor((safe % 60000) / 1000);
+      const millis = Math.floor(safe % 1000);
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
+    }
+
+    function renderReplayStatus(status) {
+      replayStatus = status || replayStatus;
+      const timeline = document.getElementById('replayTimeline');
+      const action = document.getElementById('replayActionButton');
+      const duration = Math.max(0, Number(replayStatus.duration) || 0);
+      const cursor = Math.max(0, Math.min(duration, Number(replayStatus.cursor) || 0));
+      timeline.disabled = !replayStatus.loaded || duration <= 0;
+      action.disabled = !replayStatus.loaded;
+      timeline.max = String(duration);
+      if (!replaySeeking) timeline.value = String(cursor);
+      document.getElementById('replaySourceName').textContent = replayStatus.loaded
+        ? (replayStatus.sourceName || '重播媒體來源')
+        : '尚未載入重播';
+      document.getElementById('replayCurrentTime').textContent = formatReplayTime(cursor);
+      document.getElementById('replayDuration').textContent = formatReplayTime(duration);
+      const playing = String(replayStatus.mediaState).toUpperCase().includes('PLAYING');
+      action.textContent = playing ? '暫停' : '播放';
+      action.dataset.action = playing ? 'pause' : 'play';
+    }
+
+    function sendReplayMessage(message) {
+      if (replaySocket && replaySocket.readyState === WebSocket.OPEN) replaySocket.send(JSON.stringify(message));
+    }
 
     function makeNote(item, type) {
       const label = document.createElement('label');
@@ -116,12 +151,20 @@ const liveTitle = document.getElementById('liveTitle');
 
     function connectSocket() {
       const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`);
+      replaySocket = socket;
+      socket.addEventListener('open', () => {
+        sendReplayMessage({ type: 'obs:getReplayMediaStatus' });
+      });
       socket.addEventListener('message', (event) => {
         let message;
         try {
           message = JSON.parse(event.data);
         } catch (error) {
           return;
+        }
+        if (message.type === 'obs:replayMediaStatus') renderReplayStatus(message);
+        if (message.type === 'obs:replaySaved') {
+          window.setTimeout(() => sendReplayMessage({ type: 'obs:getReplayMediaStatus' }), 800);
         }
         if (message.e === 's') renderCompactState(message);
         if (message.e === 'c') {
@@ -137,5 +180,34 @@ const liveTitle = document.getElementById('liveTitle');
       });
       socket.addEventListener('close', () => window.setTimeout(connectSocket, 1000));
     }
+    const replayTimeline = document.getElementById('replayTimeline');
+    replayTimeline.addEventListener('pointerdown', () => { replaySeeking = true; });
+    replayTimeline.addEventListener('input', () => {
+      replaySeeking = true;
+      const cursor = Number(replayTimeline.value) || 0;
+      document.getElementById('replayCurrentTime').textContent = formatReplayTime(cursor);
+      sendReplayMessage({ type: 'obs:seekReplayMedia', cursorMs: cursor });
+    });
+    replayTimeline.addEventListener('change', () => {
+      replaySeeking = false;
+      sendReplayMessage({ type: 'obs:getReplayMediaStatus' });
+    });
+    replayTimeline.addEventListener('pointerup', () => {
+      replaySeeking = false;
+      sendReplayMessage({ type: 'obs:getReplayMediaStatus' });
+    });
+    replayTimeline.addEventListener('pointercancel', () => {
+      replaySeeking = false;
+      sendReplayMessage({ type: 'obs:getReplayMediaStatus' });
+    });
+    document.getElementById('replayActionButton').addEventListener('click', (event) => {
+      sendReplayMessage({
+        type: 'obs:replayMediaAction',
+        action: event.currentTarget.dataset.action === 'pause' ? 'pause' : 'play'
+      });
+    });
+    window.setInterval(() => {
+      if (!replaySeeking) sendReplayMessage({ type: 'obs:getReplayMediaStatus' });
+    }, 500);
     connectSocket();
     loadData();

@@ -1389,6 +1389,38 @@ webSockets.on('connection', (client, request) => {
       });
       return;
     }
+    if (message.type === 'obs:getReplayMediaStatus' || message.e === 'obs-get-replay-status') {
+      obsBridge.getReplayMediaStatus().then((status) => {
+        send(client, { type: 'obs:replayMediaStatus', ...status });
+      }).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.type === 'obs:seekReplayMedia' || message.e === 'obs-seek-replay') {
+      const cursor = Number(message.cursorMs);
+      if (!Number.isFinite(cursor)) {
+        send(client, { e: 'obs-command-error', message: 'Invalid replay cursor' });
+        return;
+      }
+      obsBridge.seekReplayMedia(cursor).then((status) => {
+        broadcast({ type: 'obs:replayMediaStatus', ...status });
+      }).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
+    if (message.type === 'obs:replayMediaAction' || message.e === 'obs-replay-action') {
+      const action = String(message.action || '');
+      obsBridge.triggerReplayMediaAction(action).then(() => {
+        return obsBridge.getReplayMediaStatus();
+      }).then((status) => {
+        broadcast({ type: 'obs:replayMediaStatus', ...status });
+      }).catch((error) => {
+        send(client, { e: 'obs-command-error', message: error.message });
+      });
+      return;
+    }
     if (message.type === 'obs:runMacro' || message.e === 'obs:runMacro') {
       const macroId = String(message.macroId || '');
       const macro = data.obsMacros.find((item) => item.id === macroId);

@@ -18,6 +18,20 @@
       <h2 id="liveTitle">目前沒有字卡</h2>
       <p id="liveDetail">等待導播發送</p>
     </section>
+    <section id="replayPanel" class="replay-panel" aria-label="重播時間軸">
+      <div class="replay-panel-heading">
+        <div>
+          <span class="replay-label">REPLAY</span>
+          <strong id="replaySourceName">尚未載入重播</strong>
+        </div>
+        <button id="replayActionButton" type="button" disabled>播放</button>
+      </div>
+      <div class="replay-timeline-row">
+        <span id="replayCurrentTime">00:00.000</span>
+        <input id="replayTimeline" type="range" min="0" max="0" step="10" value="0" disabled aria-label="拖拉重播時間">
+        <span id="replayDuration">00:00.000</span>
+      </div>
+    </section>
     <section aria-labelledby="guestHeading">
       <div class="section-heading"><h2 id="guestHeading">致詞嘉賓</h2><span>依清單順序</span></div>
       <div class="flow-list" id="guestList"></div>
