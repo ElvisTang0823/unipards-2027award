@@ -18,7 +18,13 @@ EXT_API_TOKEN=replace-with-a-long-random-token
 CHEESY_ARENA_DISPLAY_ID=replace-with-a-valid-audience-display-id
 OBS_WS_URL=ws://127.0.0.1:4455
 OBS_WS_PASSWORD=
+TBA_BRACKET_SYNC_URL=https://your-cloud-host.example
+TBA_BRACKET_SYNC_SECRET=replace-with-the-cloud-bracket-sync-secret
 ```
+
+`TBA_BRACKET_SYNC_URL` 與 `TBA_BRACKET_SYNC_SECRET` 任一未設定時，Bracket SVG 雲端轉發會靜默略過。兩者都設定後，伺服器會以 SHA-256 去重相同內容，並將雲端請求逾時設為 5 秒。
+
+`TBA_BRACKET_SYNC_URL`只需填雲端根網址，伺服器會自動補上 `/api/bracket-svg`；若已填完整路徑則維持原路徑。
 
 `AUTH_PASSWORD` 可留空；空值代表不啟用頁面密碼，非空才會保護 `/ctrl`、`/buttons`、`/obs` 與 `/mc`。`EXT_API_TOKEN` 未設定時外部觸發 API 會拒絕請求。設定後啟動伺服器：
 

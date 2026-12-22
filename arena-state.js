@@ -87,7 +87,7 @@ function buildAudienceWebSocketUrl(protocol, host, displayId) {
   return url.toString();
 }
 
-function buildBracketWebSocketUrl(protocol, host) {
+function buildBracketWebSocketUrl(protocol, host, displayId) {
   const normalizedProtocol = typeof protocol === 'string' && protocol.endsWith(':')
     ? protocol
     : `${protocol}:`;
@@ -97,9 +97,13 @@ function buildBracketWebSocketUrl(protocol, host) {
   if (typeof host !== 'string' || !host.trim()) {
     throw new Error('Cheesy Arena host is required');
   }
+  if (typeof displayId !== 'string' || !displayId.trim()) {
+    throw new Error('CHEESY_ARENA_DISPLAY_ID is required');
+  }
 
   const url = new URL(`${normalizedProtocol}//${host.trim()}:8080`);
   url.pathname = '/displays/bracket/websocket';
+  url.searchParams.set('displayId', displayId);
   return url.toString();
 }
 

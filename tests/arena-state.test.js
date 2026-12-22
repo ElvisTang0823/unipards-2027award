@@ -68,8 +68,8 @@ test('builds the official audience display endpoint with an encoded display ID',
 
 test('builds the Cheesy Arena bracket websocket endpoint', () => {
   assert.equal(
-    buildBracketWebSocketUrl('ws', 'localhost'),
-    'ws://localhost:8080/displays/bracket/websocket'
+    buildBracketWebSocketUrl('ws', 'localhost', 'bracket west'),
+    'ws://localhost:8080/displays/bracket/websocket?displayId=bracket+west'
   );
 });
 

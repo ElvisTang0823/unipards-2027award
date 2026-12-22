@@ -1,8 +1,9 @@
 const http = require('node:http');
+const https = require('node:https');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const { timingSafeEqual, randomBytes } = require('node:crypto');
+const { timingSafeEqual, randomBytes, createHash } = require('node:crypto');
 const { WebSocketServer, WebSocket } = require('ws');
 const {
   applyArenaMessage,
@@ -43,6 +44,8 @@ const CHEESY_ARENA_PROTOCOL = process.env.CHEESY_ARENA_PROTOCOL || 'ws';
 const CHEESY_ARENA_DISPLAY_ID = process.env.CHEESY_ARENA_DISPLAY_ID || '';
 const OBS_WS_URL = process.env.OBS_WS_URL || '';
 const OBS_WS_PASSWORD = process.env.OBS_WS_PASSWORD || '';
+const TBA_BRACKET_SYNC_URL = (process.env.TBA_BRACKET_SYNC_URL || '').trim();
+const TBA_BRACKET_SYNC_SECRET = (process.env.TBA_BRACKET_SYNC_SECRET || '').trim();
 const AUTH_SESSION_TTL = 8 * 60 * 60 * 1000;
 const MAX_REQUEST_BYTES = 1024 * 1024;
 const MAX_TEAM_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -56,6 +59,9 @@ const TEAM_AVATAR_REQUEST_TIMEOUT = 3000;
 const RANKINGS_REQUEST_TIMEOUT = 3000;
 const BRACKET_REQUEST_TIMEOUT = 3000;
 const ARENA_RESOURCE_REQUEST_TIMEOUT = 5000;
+const BRACKET_SYNC_REQUEST_TIMEOUT = 5000;
+let lastSuccessfulBracketSyncHash = '';
+const bracketSyncInFlight = new Set();
 const MAX_WS_CLIENTS = 16;
 const MAX_WS_MESSAGES_PER_SECOND = 20;
 const TEAM_AVATAR_SOURCES = ['10.0.100.5', 'localhost'];
@@ -266,6 +272,7 @@ let bracketReconnectTimer = null;
 let bracketReconnectDelay = 1000;
 let bracketWebSocketUrls = [];
 let bracketHostIndex = 0;
+let bracketBackgroundSyncTimer = null;
 let matchPlayReconnectTimer = null;
 let matchPlayReconnectDelay = 1000;
 let matchPlayWebSocketUrls = [];
@@ -366,31 +373,59 @@ function scheduleBracketReconnect() {
 
 function connectCheesyArenaBracket() {
   if (!bracketWebSocketUrls.length) return;
-  let upstream;
-  try {
-    upstream = new WebSocket(bracketWebSocketUrls[bracketHostIndex], { handshakeTimeout: 10000 });
-  } catch (error) {
-    console.warn(`Unable to connect to Cheesy Arena bracket display: ${error.message}`);
-    bracketHostIndex = (bracketHostIndex + 1) % bracketWebSocketUrls.length;
-    scheduleBracketReconnect();
-    return;
+  bracketHostIndex = 0;
+
+  function tryBracketSource(sourceIndex) {
+    if (sourceIndex >= bracketWebSocketUrls.length) {
+      scheduleBracketReconnect();
+      return;
+    }
+
+    const url = bracketWebSocketUrls[sourceIndex];
+    const hostName = TEAM_AVATAR_SOURCES[sourceIndex] || 'unknown';
+    let upstream;
+    let reachedOpen = false;
+    let settled = false;
+
+    try {
+      upstream = new WebSocket(url, { handshakeTimeout: 3000 });
+    } catch (error) {
+      console.warn(`Cheesy Arena bracket WebSocket unavailable at ${hostName}: ${error.message}`);
+      tryBracketSource(sourceIndex + 1);
+      return;
+    }
+
+    upstream.on('open', () => {
+      reachedOpen = true;
+      settled = true;
+      bracketReconnectDelay = 1000;
+      console.log(`Connected to Cheesy Arena bracket display at ${hostName}.`);
+      scheduleBracketBackgroundSync('current');
+    });
+    upstream.on('message', () => {
+      broadcast({ e: 'bracket-refresh' });
+      scheduleBracketBackgroundSync('current');
+    });
+    upstream.on('error', (error) => {
+      if (!settled) {
+        settled = true;
+        console.warn(`Cheesy Arena bracket WebSocket unavailable at ${hostName}: ${error.message}`);
+        tryBracketSource(sourceIndex + 1);
+      }
+    });
+    upstream.on('close', () => {
+      if (reachedOpen) {
+        console.warn(`Cheesy Arena bracket WebSocket disconnected from ${hostName}.`);
+        bracketHostIndex = 0;
+        scheduleBracketReconnect();
+      } else if (!settled) {
+        settled = true;
+        tryBracketSource(sourceIndex + 1);
+      }
+    });
   }
 
-  upstream.on('open', () => {
-    bracketReconnectDelay = 1000;
-    console.log('Connected to Cheesy Arena bracket display.');
-  });
-  upstream.on('message', () => {
-    broadcast({ e: 'bracket-refresh' });
-  });
-  upstream.on('error', (error) => {
-    console.warn(`Cheesy Arena bracket WebSocket error: ${error.message}`);
-  });
-  upstream.on('close', () => {
-    console.warn('Cheesy Arena bracket WebSocket disconnected.');
-    bracketHostIndex = (bracketHostIndex + 1) % bracketWebSocketUrls.length;
-    scheduleBracketReconnect();
-  });
+  tryBracketSource(0);
 }
 
 function updateMatchPlayConnectionStatus(status) {
@@ -451,7 +486,7 @@ try {
 }
 try {
   bracketWebSocketUrls = TEAM_AVATAR_SOURCES.map((host) => (
-    buildBracketWebSocketUrl(CHEESY_ARENA_PROTOCOL, host)
+    buildBracketWebSocketUrl(CHEESY_ARENA_PROTOCOL, host, CHEESY_ARENA_DISPLAY_ID)
   ));
 } catch (error) {
   console.warn(`Cheesy Arena bracket WebSocket is disabled: ${error.message}`);
@@ -859,14 +894,14 @@ function hasAllowedOrigin(request) {
   return Boolean(origin && (origin === `http://${request.headers.host}` || origin === `https://${request.headers.host}`));
 }
 
-function readRequestJson(request) {
+function readRequestJson(request, maxBytes = MAX_REQUEST_BYTES) {
   return new Promise((resolve, reject) => {
     let size = 0;
     let tooLarge = false;
     const chunks = [];
     request.on('data', (chunk) => {
       size += chunk.length;
-      if (size > MAX_REQUEST_BYTES) {
+      if (size > maxBytes) {
         tooLarge = true;
         return;
       }
@@ -894,6 +929,90 @@ function requireExternalToken(request) {
   const expectedBytes = Buffer.from(expected);
   const suppliedBytes = Buffer.from(supplied);
   return expectedBytes.length === suppliedBytes.length && timingSafeEqual(expectedBytes, suppliedBytes);
+}
+
+function pushBracketSvgToCloud(svg, source) {
+  return new Promise((resolve, reject) => {
+    const svgText = Buffer.isBuffer(svg) ? svg.toString('utf8') : String(svg);
+    if (!/<svg(?:\s|>)/i.test(svgText)) {
+      reject(new Error('SVG must contain an <svg element'));
+      return;
+    }
+    let target;
+    try {
+      target = new URL(TBA_BRACKET_SYNC_URL);
+      if (!['http:', 'https:'].includes(target.protocol)) throw new Error('Unsupported bracket sync URL protocol');
+      const normalizedPath = target.pathname.replace(/\/+$/, '');
+      if (!normalizedPath || normalizedPath === '/') {
+        target.pathname = '/api/bracket-svg';
+      }
+      target.search = '';
+      target.hash = '';
+    } catch (error) {
+      reject(new Error('Invalid TBA_BRACKET_SYNC_URL'));
+      return;
+    }
+
+    const payload = JSON.stringify({ svg: svgText, source });
+    const transport = target.protocol === 'https:' ? https : http;
+    const upstream = transport.request(target, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${TBA_BRACKET_SYNC_SECRET}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      },
+      timeout: BRACKET_SYNC_REQUEST_TIMEOUT
+    }, (response) => {
+      const chunks = [];
+      let size = 0;
+      response.on('data', (chunk) => {
+        size += chunk.length;
+        if (size <= 4096) chunks.push(chunk);
+      });
+      response.on('end', () => {
+        const responseBody = Buffer.concat(chunks).toString('utf8').trim();
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          resolve();
+        } else {
+          const detail = responseBody ? `: ${responseBody.slice(0, 500)}` : '';
+          reject(new Error(`Cloud returned HTTP ${response.statusCode || 0}${detail}`));
+        }
+      });
+    });
+    upstream.on('timeout', () => upstream.destroy(new Error('Bracket sync timed out')));
+    upstream.on('error', reject);
+    upstream.end(payload);
+  });
+}
+
+async function syncBracketSvgInBackground(activeMatch = 'current') {
+  if (!TBA_BRACKET_SYNC_URL || !TBA_BRACKET_SYNC_SECRET) return;
+  try {
+    const svg = await loadBracketSvg(activeMatch);
+    const hash = createHash('sha256').update(svg, 'utf8').digest('hex');
+    if (hash === lastSuccessfulBracketSyncHash || bracketSyncInFlight.has(hash)) return;
+
+    bracketSyncInFlight.add(hash);
+    try {
+      await pushBracketSvgToCloud(svg, 'server');
+      lastSuccessfulBracketSyncHash = hash;
+      console.log('[BracketSync] Pushed to cloud (source: server)');
+    } finally {
+      bracketSyncInFlight.delete(hash);
+    }
+  } catch (error) {
+    console.warn(`[BracketSync] Failed (source: server): ${error.message}`);
+  }
+}
+
+function scheduleBracketBackgroundSync(activeMatch = 'current') {
+  if (!TBA_BRACKET_SYNC_URL || !TBA_BRACKET_SYNC_SECRET) return;
+  if (bracketBackgroundSyncTimer) clearTimeout(bracketBackgroundSyncTimer);
+  bracketBackgroundSyncTimer = setTimeout(() => {
+    bracketBackgroundSyncTimer = null;
+    syncBracketSvgInBackground(activeMatch).catch(() => {});
+  }, 600);
 }
 
 function createBackup() {
@@ -1004,6 +1123,59 @@ async function handleRequest(request, response) {
   }
   if (request.method === 'POST' && ['/api/data', '/api/save', '/api/backup', '/api/obs/macros', '/api/obs/replay-config'].includes(pathname) && AUTH_ENABLED && !isAuthenticated(request)) {
     jsonResponse(response, 401, { error: 'Authentication required' });
+    return;
+  }
+
+  if (request.method === 'POST' && pathname === '/api/internal/bracket-sync') {
+    const origin = request.headers.origin;
+    if (origin && origin !== `http://${request.headers.host}` && origin !== `https://${request.headers.host}`) {
+      jsonResponse(response, 403, { error: 'Cross-origin request rejected' });
+      return;
+    }
+    let body;
+    try {
+      body = await readRequestJson(request, MAX_BRACKET_SVG_BYTES);
+    } catch (error) {
+      jsonResponse(response, error.status || 400, { error: error.message });
+      return;
+    }
+    if (typeof body.svg !== 'string' || !body.svg.trim()) {
+      jsonResponse(response, 400, { error: 'SVG content is required' });
+      return;
+    }
+    if (typeof body.source !== 'string' || !body.source.trim() || body.source.length > 100) {
+      jsonResponse(response, 400, { error: 'Valid source is required' });
+      return;
+    }
+
+    if (!TBA_BRACKET_SYNC_URL || !TBA_BRACKET_SYNC_SECRET) {
+      jsonResponse(response, 200, { ok: true, skipped: true });
+      return;
+    }
+
+    const source = body.source.trim();
+    const hash = createHash('sha256').update(body.svg, 'utf8').digest('hex');
+    if (hash === lastSuccessfulBracketSyncHash) {
+      jsonResponse(response, 200, { ok: true, skipped: true });
+      return;
+    }
+    if (bracketSyncInFlight.has(hash)) {
+      jsonResponse(response, 200, { ok: true, skipped: true });
+      return;
+    }
+
+    bracketSyncInFlight.add(hash);
+    try {
+      await pushBracketSvgToCloud(body.svg, source);
+      lastSuccessfulBracketSyncHash = hash;
+      console.log(`[BracketSync] Pushed to cloud (source: ${source})`);
+      jsonResponse(response, 200, { ok: true, skipped: false });
+    } catch (error) {
+      console.warn(`[BracketSync] Failed (source: ${source}): ${error.message}`);
+      jsonResponse(response, 502, { ok: false, error: 'Cloud bracket sync failed' });
+    } finally {
+      bracketSyncInFlight.delete(hash);
+    }
     return;
   }
 

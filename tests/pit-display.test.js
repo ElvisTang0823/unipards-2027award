@@ -41,10 +41,17 @@ function createPitDisplayHarness() {
     addEventListener() {}
   }
 
+  const pitDisplayStatus = { textContent: '', classList: { add() {}, remove() {} } };
+  const fullscreenControls = { classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener() {} };
+  const fullscreenButton = { addEventListener() {} };
+
   const context = {
     document: {
-      getElementById() {
-        return { textContent: '' };
+      getElementById(id) {
+        if (id === 'pitDisplayStatus') return pitDisplayStatus;
+        if (id === 'fullscreenControls') return fullscreenControls;
+        if (id === 'fullscreenButton') return fullscreenButton;
+        return { textContent: '', classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener() {} };
       },
       querySelectorAll() {
         return frameElements;
