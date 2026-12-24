@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 280" width="1120" height="280">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 1120 300" width="1120" height="300">
   <defs>
     <style>
       .label-title { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 21px; fill: #333333; font-weight: 400; }
@@ -10,18 +10,22 @@
 
     
     <g id="pin-winner">
-      <path d="M 0,-28 C -9.5,-28 -17,-20.5 -17,-11 C -17,-2.5 0,10 0,10 C 0,10 17,-2.5 17,-11 C 17,-20.5 9.5,-28 0,-28 Z" fill="#000000" />
-      <circle cx="0" cy="-11" r="11" fill="#ffffff" />
-      <polygon points="0,-17 -6.5,-7 6.5,-7" fill="#000000" />
+      <g transform="translate(-23.75 -32.703) scale(0.633333)">
+        <path d="M 59.851562 30.027344 C 60 47.925781 37.5 67.425781 37.5 67.425781 C 37.5 67.425781 15 47.925781 15 30.027344 C 15 17.640625 25.039062 7.601562 37.425781 7.601562 C 49.8125 7.601562 59.75 17.644531 59.851562 30.027344 Z" fill="#000000" />
+        <path d="M 37.5 14.839844 L 50.625 41.089844 L 24.375 41.089844 Z" fill="#ffffff" />
+      </g>
     </g>
     <g id="pin-loser">
-      <path d="M 0,-28 C -9.5,-28 -17,-20.5 -17,-11 C -17,-2.5 0,10 0,10 C 0,10 17,-2.5 17,-11 C 17,-20.5 9.5,-28 0,-28 Z" fill="#000000" />
-      <circle cx="0" cy="-11" r="11" fill="#ffffff" />
-      <polygon points="0,-5 -6.5,-15 6.5,-15" fill="#000000" />
+      <g transform="translate(-23.75 -32.703) scale(0.633333)">
+        <path d="M 59.851562 30.027344 C 60 47.925781 37.5 67.425781 37.5 67.425781 C 37.5 67.425781 15 47.925781 15 30.027344 C 15 17.640625 25.039062 7.601562 37.425781 7.601562 C 49.8125 7.601562 59.75 17.644531 59.851562 30.027344 Z" fill="#000000" />
+        <path d="M 37.5 47.734375 L 24.375 21.484375 L 50.625 21.484375 Z" fill="#ffffff" />
+      </g>
     </g>
     <g id="pin-current">
-      <path d="M 0,-28 C -9.5,-28 -17,-20.5 -17,-11 C -17,-2.5 0,10 0,10 C 0,10 17,-2.5 17,-11 C 17,-20.5 9.5,-28 0,-28 Z" fill="#000000" />
-      <circle cx="0" cy="-11" r="5.5" fill="#ffffff" />
+      <g transform="translate(-23.75 -32.814) scale(0.633333)">
+        <path d="M 59.851562 30.027344 C 60 47.925781 37.5 67.425781 37.5 67.425781 C 37.5 67.425781 15 47.925781 15 30.027344 C 15 17.640625 25.039062 7.601562 37.425781 7.601562 C 49.8125 7.601562 59.75 17.644531 59.851562 30.027344 Z" fill="#000000" />
+        <circle cx="37.5" cy="27.9645" r="13.125" fill="#ffffff" />
+      </g>
     </g>
     <g id="trophy-icon">
       <path d="M -11,-18 L 11,-18 L 9,-4 C 8.5,2 4,6 0,6 C -4,6 -8.5,2 -9,-4 Z" fill="#1a1a1a" />
@@ -61,12 +65,11 @@
       <path d="M 608,24 L 630,24 L 630,68 L 608,68 M 630,46 L 664,46" />
       <path d="M 608,118 L 630,118 L 630,162 L 608,162 M 630,140 L 664,140" />
       <path d="M 704,46 L 728,46 L 728,140 L 704,140 M 728,93 L 832,93" />
-      <path d="M 608,204 L 630,204 L 630,248 L 608,248 M 630,226 L 664,226" />
-      <path d="M 704,226 L 724,226 L 724,212 L 748,212" />
+      <path d="M 704,212 L 748,212" />
       <path d="M 704,258 L 748,258" />
       <path d="M 788,212 L 806,212 L 806,258 L 788,258 M 806,235 L 832,235" />
-      <path d="M 872,235 L 892,235 L 892,222 L 916,222" />
-      <path d="M 872,93 L 966,93 L 966,222 L 956,222 M 966,154 L 984,154" />
+      <path d="M 872,235 916,235" />
+      <path d="M 872,93 L 966,93 L 966,235 L 956,235 M 966,154 L 984,154" />
     </g>
 
     
@@ -77,14 +80,12 @@
     <rect id="m7" x="664" y="37" width="40" height="18" class="match-box" />
     <rect id="m8" x="664" y="131" width="40" height="18" class="match-box" />
     <rect id="m11" x="832" y="84" width="40" height="18" class="match-box" />
-    <rect id="m5" x="568" y="195" width="40" height="18" class="match-box" />
-    <rect id="m6" x="568" y="239" width="40" height="18" class="match-box" />
-    <rect id="m9" x="664" y="217" width="40" height="18" class="match-box" />
-    <rect id="m10" x="664" y="249" width="40" height="18" class="match-box" />
-    <rect id="m12" x="748" y="203" width="40" height="18" class="match-box" />
-    <rect id="m13" x="748" y="249" width="40" height="18" class="match-box" />
-    <rect id="m14" x="832" y="226" width="40" height="18" class="match-box" />
-    <rect id="m15" x="916" y="213" width="40" height="18" class="match-box" />
+    <rect id="m5" x="664" y="203" width="40" height="18" class="match-box" />
+    <rect id="m6" x="664" y="249" width="40" height="18" class="match-box" />
+    <rect id="m10" x="748" y="203" width="40" height="18" class="match-box" />
+    <rect id="m9" x="748" y="249" width="40" height="18" class="match-box" />
+    <rect id="m12" x="832" y="226" width="40" height="18" class="match-box" />
+    <rect id="m13" x="916" y="226" width="40" height="18" class="match-box" />
     <rect id="finals" x="1006" y="152" width="40" height="18" class="match-box" />
 
     
@@ -97,22 +98,20 @@
   <script type="application/ecmascript">
     // 1. 定義雙敗淘汰賽程陣列/對照表 (對應節點 ID 與顯示文字)
     const BRACKET_RULES = {
-      1:  { cur: "m1",  win: "m7",     winTxt: "Upper Bracket - Round 2 - Match 7",  lose: "m9",  loseTxt: "Lower Bracket - Round 2 - Match 5" },
-      2:  { cur: "m2",  win: "m7",     winTxt: "Upper Bracket - Round 2 - Match 7",  lose: "m9",  loseTxt: "Lower Bracket - Round 2 - Match 5" },
-      3:  { cur: "m3",  win: "m8",     winTxt: "Upper Bracket - Round 2 - Match 8",  lose: "m10", loseTxt: "Lower Bracket - Round 2 - Match 6" },
-      4:  { cur: "m4",  win: "m8",     winTxt: "Upper Bracket - Round 2 - Match 8",  lose: "m10", loseTxt: "Lower Bracket - Round 2 - Match 6" },
-      5:  { cur: "m5",  win: "m9",     winTxt: "Lower Bracket - Round 2 - Match 9",  lose: null,  loseTxt: "" },
-      6:  { cur: "m6",  win: "m10",    winTxt: "Lower Bracket - Round 2 - Match 10", lose: null,  loseTxt: "" },
-      7:  { cur: "m7",  win: "m11",    winTxt: "Upper Bracket - Round 4 - Match 11", lose: "m13", loseTxt: "Lower Bracket - Round 3 - Match 13" },
-      8:  { cur: "m8",  win: "m11",    winTxt: "Upper Bracket - Round 4 - Match 11", lose: "m12", loseTxt: "Lower Bracket - Round 3 - Match 12" },
-      9:  { cur: "m9",  win: "m12",    winTxt: "Lower Bracket - Round 3 - Match 12", lose: null,  loseTxt: "" },
-      10: { cur: "m10", win: "m13",    winTxt: "Lower Bracket - Round 3 - Match 13", lose: null,  loseTxt: "" },
-      11: { cur: "m11", win: "finals", winTxt: "Finals",                             lose: "m15", loseTxt: "Lower Bracket - Round 5 - Match 15" },
-      12: { cur: "m12", win: "m14",    winTxt: "Lower Bracket - Round 4 - Match 14", lose: null,  loseTxt: "" },
-      13: { cur: "m13", win: "m14",    winTxt: "Lower Bracket - Round 4 - Match 14", lose: null,  loseTxt: "" },
-      14: { cur: "m14", win: "m15",    winTxt: "Lower Bracket - Round 5 - Match 15", lose: null,  loseTxt: "" },
-      15: { cur: "m15", win: "finals", winTxt: "Finals",                             lose: null,  loseTxt: "" },
-      16: { cur: "finals", win: null,  winTxt: "Tournament Champion",                lose: null,  loseTxt: "" }
+      1:  { cur: "m1",  win: "m7",     winTxt: "Upper Bracket - Round 2 - Match 7",  lose: "m5",  loseTxt: "Lower Bracket - Round 2 - Match 5" },
+      2:  { cur: "m2",  win: "m7",     winTxt: "Upper Bracket - Round 2 - Match 7",  lose: "m5",  loseTxt: "Lower Bracket - Round 2 - Match 5" },
+      3:  { cur: "m3",  win: "m8",     winTxt: "Upper Bracket - Round 2 - Match 8",  lose: "m6",  loseTxt: "Lower Bracket - Round 2 - Match 6" },
+      4:  { cur: "m4",  win: "m8",     winTxt: "Upper Bracket - Round 2 - Match 8",  lose: "m6",  loseTxt: "Lower Bracket - Round 2 - Match 6" },
+      5:  { cur: "m5",  win: "m10",    winTxt: "Lower Bracket - Round 2 - Match 10", lose: null,  loseTxt: "" },
+      6:  { cur: "m6",  win: "m9",     winTxt: "Lower Bracket - Round 2 - Match 10", lose: null,  loseTxt: "" },
+      7:  { cur: "m7",  win: "m11",    winTxt: "Upper Bracket - Round 4 - Match 11", lose: "m9",  loseTxt: "Lower Bracket - Round 3 - Match 9" },
+      8:  { cur: "m8",  win: "m11",    winTxt: "Upper Bracket - Round 4 - Match 11", lose: "m10", loseTxt: "Lower Bracket - Round 3 - Match 10" },
+      9:  { cur: "m9",  win: "m12",    winTxt: "Lower Bracket - Round 4 - Match 12", lose: null,  loseTxt: "" },
+      10: { cur: "m10", win: "m12",    winTxt: "Lower Bracket - Round 4 - Match 12", lose: null,  loseTxt: "" },
+      11: { cur: "m11", win: "finals", winTxt: "Finals",                             lose: "m13", loseTxt: "Lower Bracket - Round 5 - Match 13" },
+      12: { cur: "m12", win: "m13",    winTxt: "Lower Bracket - Round 5 - Match 13", lose: null,  loseTxt: "" },
+      13: { cur: "m13", win: "finals", winTxt: "Finals",                             lose: null,  loseTxt: "" },
+      14: { cur: "finals", win: null,  winTxt: "Event Winner",                       lose: null,  loseTxt: "" }
     };
 
     // 2. 自動從 SVG 方塊讀取 x, y, width, height 並計算圖釘錨點
@@ -166,7 +165,13 @@
 
     // 4. 支援從網址參數讀取 (例如 bracket.svg?match=10) 或定時向區網 API 輪詢
     const params = new URLSearchParams(window.location.search);
-    const initialMatch = parseInt(params.get("match")) || 1;
+    const matchParameter = params.get("match") || "";
+    const matchGroup = /^M(\d+)$/i.exec(matchParameter);
+    const initialMatch = matchParameter.toUpperCase() === "F"
+      ? 14
+      : matchGroup
+        ? Number(matchGroup[1])
+        : parseInt(matchParameter) || 1;
     renderMatch(initialMatch);
 
     // 若要定時抓取 Cheesy-arena 或區網 JSON 狀態，可取消下方註解：

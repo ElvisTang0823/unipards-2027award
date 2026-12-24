@@ -814,6 +814,23 @@ body[data-reversed="false"] .blinds.background {
 #bracketSvg {
   width: 1920px;
 }
+.intro-bracket {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(1120px, 92vw);
+  aspect-ratio: 4 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, visibility 200ms ease;
+}
+.intro-bracket.is-visible {
+  visibility: visible;
+  opacity: 1;
+}
 #sponsor {
   position: fixed;
   width: 100vw;

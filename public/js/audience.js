@@ -193,6 +193,25 @@ const isPlayoffMatch = function (match) {
   return Boolean(match && (match.Type === 3 || String(match.Type || "").toLowerCase() === "playoff"));
 };
 
+const updateIntroBracket = function () {
+  const introBracket = document.getElementById("introBracket");
+  if (!introBracket) return;
+
+  const matchGroupId = isPlayoffMatch(currentMatch) &&
+    typeof currentMatch.PlayoffMatchGroupId === "string"
+    ? currentMatch.PlayoffMatchGroupId.trim().toUpperCase()
+    : "";
+  const supportedMatchGroup = /^(?:M(?:[1-9]|1[0-5])|F)$/.test(matchGroupId);
+  if (supportedMatchGroup && introBracket.dataset.matchGroupId !== matchGroupId) {
+    introBracket.dataset.matchGroupId = matchGroupId;
+    introBracket.data = `/assets/intro-bracket.svg?match=${encodeURIComponent(matchGroupId)}`;
+  }
+
+  const isVisible = currentScreen === "intro" && supportedMatchGroup;
+  introBracket.classList.toggle("is-visible", isVisible);
+  introBracket.setAttribute("aria-hidden", String(!isVisible));
+};
+
 const getMatchName = function (match) {
   return [match.LongName, match.NameDetail]
     .filter((value) => typeof value === "string" && value.trim())
@@ -333,6 +352,7 @@ const executeTransitionQueue = function () {
     const callback = function () {
       // When the current transition is complete, call this method again to invoke the next one in the queue.
       currentScreen = targetScreen;
+      updateIntroBracket();
       transitionInProgress = false;
       setTimeout(executeTransitionQueue, 100);  // A small delay is needed to avoid visual glitches.
     };
@@ -362,6 +382,7 @@ const executeTransitionQueue = function () {
 const handleMatchLoad = function (data) {
   const match = isRecord(data.Match) ? data.Match : {};
   currentMatch = match;
+  updateIntroBracket();
   const playoff = isPlayoffMatch(match);
   const matchup = isRecord(data.Matchup) ? data.Matchup : {};
   for (const [alliance, side] of [["Red", redSide], ["Blue", blueSide]]) {

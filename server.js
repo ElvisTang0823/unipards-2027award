@@ -1443,10 +1443,11 @@ async function handleRequest(request, response) {
     const extension = path.extname(filePath).toLowerCase();
     const isAsset = pathname.startsWith('/assets/');
     const isVersionStableAsset = /^\/assets\/(Bold|Light)\.ttf$/.test(pathname);
+    const isSvgAsset = extension === '.svg';
     response.writeHead(200, {
       'Content-Type': MIME_TYPES[extension] || 'application/octet-stream',
       'Content-Length': stats.size,
-      'Cache-Control': isVersionStableAsset ? 'public, max-age=31536000, immutable' : isAsset ? 'public, max-age=300' : 'no-cache',
+      'Cache-Control': isVersionStableAsset ? 'public, max-age=31536000, immutable' : isSvgAsset ? 'no-cache' : isAsset ? 'public, max-age=300' : 'no-cache',
       'X-Content-Type-Options': 'nosniff'
     });
     if (request.method === 'HEAD') {
