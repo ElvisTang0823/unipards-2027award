@@ -827,9 +827,11 @@ body[data-reversed="false"] .blinds.background {
   pointer-events: none;
   transition: opacity 200ms ease, visibility 200ms ease;
 }
+.intro-bracket,
 .intro-bracket.is-visible {
-  visibility: visible;
-  opacity: 1;
+  display: none !important;
+  visibility: hidden;
+  opacity: 0;
 }
 #sponsor {
   position: fixed;

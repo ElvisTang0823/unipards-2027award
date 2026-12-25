@@ -13,6 +13,8 @@ let currentScreen = "blank";
 let redSide;
 let blueSide;
 let currentMatch;
+let cachedPlayoffAllianceCount = null;
+let playoffAllianceCountRequest = null;
 let pendingMatchTimeData = null;
 let overlayCenteringHideParams;
 let overlayCenteringShowParams;
@@ -193,6 +195,35 @@ const isPlayoffMatch = function (match) {
   return Boolean(match && (match.Type === 3 || String(match.Type || "").toLowerCase() === "playoff"));
 };
 
+const loadPlayoffAllianceCount = function () {
+  if (Number.isInteger(cachedPlayoffAllianceCount)) {
+    return Promise.resolve(cachedPlayoffAllianceCount);
+  }
+  if (playoffAllianceCountRequest) return playoffAllianceCountRequest;
+
+  playoffAllianceCountRequest = fetch("/api/alliances", { cache: "no-store" })
+    .then(function (response) {
+      if (!response.ok) throw new Error("Alliance data unavailable");
+      return response.json();
+    })
+    .then(function (alliances) {
+      if (Array.isArray(alliances) && alliances.length >= 2 && alliances.length <= 8) {
+        cachedPlayoffAllianceCount = alliances.length;
+        updateIntroBracket();
+        return cachedPlayoffAllianceCount;
+      }
+      return null;
+    })
+    .catch(function (error) {
+      console.warn("Failed to load playoff alliance count:", error);
+      return null;
+    })
+    .finally(function () {
+      playoffAllianceCountRequest = null;
+    });
+  return playoffAllianceCountRequest;
+};
+
 const updateIntroBracket = function () {
   const introBracket = document.getElementById("introBracket");
   if (!introBracket) return;
@@ -204,7 +235,13 @@ const updateIntroBracket = function () {
   const supportedMatchGroup = /^(?:M(?:[1-9]|1[0-5])|F)$/.test(matchGroupId);
   if (supportedMatchGroup && introBracket.dataset.matchGroupId !== matchGroupId) {
     introBracket.dataset.matchGroupId = matchGroupId;
-    introBracket.data = `/assets/intro-bracket.svg?match=${encodeURIComponent(matchGroupId)}`;
+    const allianceParameter = Number.isInteger(cachedPlayoffAllianceCount)
+      ? `&alliances=${cachedPlayoffAllianceCount}`
+      : "";
+    introBracket.data = `/assets/intro-bracket.svg?match=${encodeURIComponent(matchGroupId)}${allianceParameter}`;
+  } else if (supportedMatchGroup && Number.isInteger(cachedPlayoffAllianceCount)) {
+    const allianceUrl = `/assets/intro-bracket.svg?match=${encodeURIComponent(matchGroupId)}&alliances=${cachedPlayoffAllianceCount}`;
+    if (introBracket.data !== allianceUrl) introBracket.data = allianceUrl;
   }
 
   const isVisible = currentScreen === "intro" && supportedMatchGroup;
@@ -1296,6 +1333,8 @@ $(function () {
 
   // Map how to transition from one screen to another. Missing links between screens indicate that first we
   // must transition to the blank screen and then to the target screen.
+  loadPlayoffAllianceCount();
+
   transitionMap = {
     allianceSelection: {
       blank: transitionAllianceSelectionToBlank,

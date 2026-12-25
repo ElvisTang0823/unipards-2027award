@@ -23,13 +23,26 @@ function createSvgElement(attributes = {}) {
   };
 }
 
-function renderSvgMatch(match) {
+function renderSvgMatch(match, alliances) {
   const elements = new Map();
   const rectangles = [...svg.matchAll(/<rect id="(m\d+|finals)" x="([^"]+)" y="([^"]+)" width="([^"]+)"/g)];
+  const allianceValues = {
+    m1: '8', m2: '8', m3: '78', m4: '78',
+    m5: '8', m6: '78', m7: '45678', m8: '45678',
+    m9: '678', m10: '678', m11: '345678', m12: '45678',
+    m13: '345678', finals: '2345678'
+  };
   rectangles.forEach(([, id, x, y, width]) => {
-    elements.set(id, createSvgElement({ x, y, width }));
+    if (elements.has(id)) return;
+    elements.set(id, createSvgElement({
+      x,
+      y,
+      width,
+      'data-alliance': allianceValues[id] || ''
+    }));
   });
   [
+    'bracket-diagram',
     'winner-text',
     'loser-title',
     'loser-text',
@@ -44,9 +57,22 @@ function renderSvgMatch(match) {
     document: {
       getElementById(id) {
         return elements.get(id);
+      },
+      querySelectorAll(selector) {
+        if (selector === "[data-alliance]") {
+          return [...elements.entries()]
+            .filter(([, element]) => element.attributes['data-alliance'] !== undefined)
+            .map(([, element]) => element);
+        }
+        if (selector.startsWith('[id="') && selector.endsWith('"]')) {
+          const id = selector.slice(5, -2);
+          const element = elements.get(id);
+          return element ? [element] : [];
+        }
+        return [];
       }
     },
-    window: { location: { search: `?match=${match}` } }
+    window: { location: { search: `?match=${match}${alliances ? `&alliances=${alliances}` : ''}` } }
   });
   return elements;
 }
@@ -74,4 +100,43 @@ test('keeps the m1 pin anchored at the original match node', () => {
   const elements = renderSvgMatch('M1');
 
   assert.equal(elements.get('active-current-pin').attributes.transform, 'translate(588, 22)');
+});
+
+test('supports a two-alliance final-only layout', () => {
+  const elements = renderSvgMatch('F', 2);
+
+  assert.equal(elements.get('m1').attributes['data-alliance-hidden'], 'true');
+  assert.equal(elements.get('m11').attributes['data-alliance-hidden'], 'true');
+  assert.equal(elements.get('finals').attributes['data-alliance-hidden'], 'false');
+  assert.equal(elements.get('active-current-pin').attributes.transform, 'translate(1026, 159)');
+});
+
+test('supports a four-alliance reduced layout', () => {
+  const elements = renderSvgMatch('M7', 4);
+
+  assert.equal(elements.get('m3').attributes['data-alliance-hidden'], 'true');
+  assert.equal(elements.get('m9').attributes['data-alliance-hidden'], 'true');
+  assert.equal(elements.get('m11').attributes['data-alliance-hidden'], 'false');
+});
+
+test('advances a missing m5 match to m10 for seven alliances', () => {
+  const elements = renderSvgMatch('M5', 7);
+
+  assert.equal(elements.get('active-current-pin').attributes.transform, 'translate(768, 210)');
+  assert.equal(elements.get('winner-text').textContent, 'Lower Bracket - Round 3 - Match 10');
+  assert.equal(elements.get('loser-title').attributes.class, 'label-bold');
+});
+
+test('advances a missing m9 match to m12 for four alliances', () => {
+  const elements = renderSvgMatch('M7', 4);
+
+  assert.equal(elements.get('loser-text').textContent, 'Lower Bracket - Round 4 - Match 12');
+  assert.equal(elements.get('active-loser-pin').attributes.transform, 'translate(852, 233)');
+});
+
+test('routes m7 loser to m10 for seven alliances', () => {
+  const elements = renderSvgMatch('M7', 7);
+
+  assert.equal(elements.get('loser-text').textContent, 'Lower Bracket - Round 3 - Match 10');
+  assert.equal(elements.get('loser-title').attributes['y'], '136');
 });

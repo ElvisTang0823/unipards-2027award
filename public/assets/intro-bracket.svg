@@ -6,6 +6,7 @@
       .match-box { fill: #a6a6a6; }
       .bracket-line { fill: none; stroke: #222222; stroke-width: 2.5; stroke-linecap: square; stroke-linejoin: miter; }
       .round-band { fill: #dcdcdc; }
+      [data-alliance-hidden="true"] { display: none; }
     </style>
 
     
@@ -55,38 +56,48 @@
   </g>
 
   
-  <g id="bracket-diagram">
-    <rect x="646" y="0" width="76" height="280" class="round-band" />
-    <rect x="814" y="0" width="76" height="280" class="round-band" />
-    <rect x="984" y="80" width="84" height="106" class="round-band" />
-    <use href="#trophy-icon" transform="translate(1026, 114)" />
+  <g id="bracket-diagram" data-alliance-count="8">
+    <rect x="646" y="0" width="76" height="280" class="round-band"/>
+    <rect x="814" y="0" width="76" height="280" class="round-band"/>
+    <rect x="984" y="80" width="84" height="106" class="round-band"/>
+    <use href="#trophy-icon" transform="translate(1026, 114)"/>
 
     <g class="bracket-line">
-      <path d="M 608,24 L 630,24 L 630,68 L 608,68 M 630,46 L 664,46" />
-      <path d="M 608,118 L 630,118 L 630,162 L 608,162 M 630,140 L 664,140" />
-      <path d="M 704,46 L 728,46 L 728,140 L 704,140 M 728,93 L 832,93" />
-      <path d="M 704,212 L 748,212" />
-      <path d="M 704,258 L 748,258" />
-      <path d="M 788,212 L 806,212 L 806,258 L 788,258 M 806,235 L 832,235" />
-      <path d="M 872,235 916,235" />
-      <path d="M 872,93 L 966,93 L 966,235 L 956,235 M 966,154 L 984,154" />
+      <path data-alliance="8" d="M 608,24 L 630,24 L 630,68 L 608,68 M 630,46 L 664,46" />
+      <path data-alliance="7" d="M 608,46 L 664,46" />
+      <path data-alliance="78" d="M 608,118 L 630,118 L 630,162 L 608,162 M 630,140 L 664,140" />
+      <path data-alliance="6" d="M 608,140 L 664,140" />
+      <path data-alliance="45678" d="M 704,46 L 728,46 L 728,140 L 704,140 M 728,93 L 832,93" />
+      <path data-alliance="3" d="M 704,93 L 832,93" />
+      <path data-alliance="8" d="M 704,212 L 748,212" />
+      <path data-alliance="78" d="M 704,258 L 748,258" />
+      <path data-alliance="678" d="M 788,212 L 806,212 L 806,258 L 788,258 M 806,235 L 832,235" />
+      <path data-alliance="5" d="M 788,235 L 832,235" />
+      <path data-alliance="45678" d="M 872,235 916,235" />
+      <path data-alliance="345678" d="M 872,93 L 966,93 L 966,235 L 956,235 M 966,154 L 984,154" />
+      <path data-alliance="2" d="M 872,154 L 984,154" />
     </g>
 
     
-    <rect id="m1" x="568" y="15" width="40" height="18" class="match-box" />
-    <rect id="m2" x="568" y="59" width="40" height="18" class="match-box" />
-    <rect id="m3" x="568" y="109" width="40" height="18" class="match-box" />
-    <rect id="m4" x="568" y="153" width="40" height="18" class="match-box" />
-    <rect id="m7" x="664" y="37" width="40" height="18" class="match-box" />
-    <rect id="m8" x="664" y="131" width="40" height="18" class="match-box" />
-    <rect id="m11" x="832" y="84" width="40" height="18" class="match-box" />
-    <rect id="m5" x="664" y="203" width="40" height="18" class="match-box" />
-    <rect id="m6" x="664" y="249" width="40" height="18" class="match-box" />
-    <rect id="m10" x="748" y="203" width="40" height="18" class="match-box" />
-    <rect id="m9" x="748" y="249" width="40" height="18" class="match-box" />
-    <rect id="m12" x="832" y="226" width="40" height="18" class="match-box" />
-    <rect id="m13" x="916" y="226" width="40" height="18" class="match-box" />
-    <rect id="finals" x="1006" y="152" width="40" height="18" class="match-box" />
+    <rect id="m1" x="568" y="15" width="40" height="18" class="match-box" data-alliance="8" />
+    <rect id="m2" x="568" y="59" width="40" height="18" class="match-box" data-alliance="8" />
+    <rect id="m2" x="568" y="37" width="40" height="18" class="match-box" data-alliance="567" />
+    <rect id="m3" x="568" y="109" width="40" height="18" class="match-box" data-alliance="78" />
+    <rect id="m4" x="568" y="153" width="40" height="18" class="match-box" data-alliance="78" />
+    <rect id="m4" x="568" y="131" width="40" height="18" class="match-box" data-alliance="6" />
+    <rect id="m7" x="664" y="37" width="40" height="18" class="match-box" data-alliance="45678" />
+    <rect id="m8" x="664" y="131" width="40" height="18" class="match-box" data-alliance="45678" />
+    <rect id="m8" x="664" y="84" width="40" height="18" class="match-box" data-alliance="3" />
+    <rect id="m5" x="664" y="203" width="40" height="18" class="match-box" data-alliance="8" />
+    <rect id="m6" x="664" y="249" width="40" height="18" class="match-box" data-alliance="78" />
+    <rect id="m10" x="748" y="203" width="40" height="18" class="match-box" data-alliance="678" />
+    <rect id="m10" x="748" y="226" width="40" height="18" class="match-box" data-alliance="5" />
+    <rect id="m9" x="748" y="249" width="40" height="18" class="match-box" data-alliance="678" />
+    <rect id="m11" x="832" y="84" width="40" height="18" class="match-box" data-alliance="345678" />
+    <rect id="m11" x="832" y="152" width="40" height="18" class="match-box" data-alliance="2" />
+    <rect id="m12" x="832" y="226" width="40" height="18" class="match-box" data-alliance="45678" />
+    <rect id="m13" x="916" y="226" width="40" height="18" class="match-box" data-alliance="345678" />
+    <rect id="finals" x="1006" y="152" width="40" height="18" class="match-box" data-alliance="2345678" />
 
     
     <use id="active-current-pin" href="#pin-current" />
@@ -96,6 +107,66 @@
 
   
   <script type="application/ecmascript">
+    // data-alliance="2345678" means the element is visible at alliance counts
+    // 2, 3, 4, 5, 6, 7, and 8. Empty or missing values apply to every count.
+    let allianceCount = 8;
+
+    function applyAllianceCount(currentAllianceCount) {
+      let count = 8;
+      if (Number.isInteger(currentAllianceCount)) {
+        if (currentAllianceCount > 0) {
+          count = Math.min(8, Math.max(2, currentAllianceCount));
+        }
+      }
+      allianceCount = count;
+      const diagram = document.getElementById("bracket-diagram");
+      diagram.setAttribute("data-alliance-count", String(count));
+      document.querySelectorAll("[data-alliance]").forEach((element) => {
+        const allianceValues = String(element.getAttribute("data-alliance") || "")
+          .replace(/[^0-9]/g, "");
+        let hidden = false;
+        if (allianceValues.length > 0) {
+          hidden = !allianceValues.includes(String(count));
+        }
+        element.setAttribute("data-alliance-hidden", hidden ? "true" : "false");
+      });
+    }
+
+    function getVisibleElementById(id) {
+      if (typeof document.querySelectorAll !== "function") {
+        return document.getElementById(id);
+      }
+      const elements = document.querySelectorAll(`[id="${id}"]`);
+      for (const element of elements) {
+        if (element.getAttribute("data-alliance-hidden") !== "true") {
+          return element;
+        }
+      }
+      return null;
+    }
+
+    async function loadAllianceCount() {
+      const params = new URLSearchParams(window.location.search);
+      const manualCount = parseInt(params.get("alliances") || "", 10);
+      if (manualCount >= 2) {
+        applyAllianceCount(manualCount);
+      }
+
+      if (typeof fetch !== "function") return;
+      try {
+        const response = await fetch("/api/alliances", { cache: "no-store" });
+        if (!response.ok) return;
+        const alliances = await response.json();
+        if (Array.isArray(alliances)) {
+          if (alliances.length >= 2) {
+            if (!(manualCount >= 2)) applyAllianceCount(alliances.length);
+          }
+        }
+      } catch (error) {
+        // Keep the 8-alliance bracket as the fallback.
+      }
+    }
+
     // 1. 定義雙敗淘汰賽程陣列/對照表 (對應節點 ID 與顯示文字)
     const BRACKET_RULES = {
       1:  { cur: "m1",  win: "m7",     winTxt: "Upper Bracket - Round 2 - Match 7",  lose: "m5",  loseTxt: "Lower Bracket - Round 2 - Match 5" },
@@ -114,6 +185,63 @@
       14: { cur: "finals", win: null,  winTxt: "Event Winner",                       lose: null,  loseTxt: "" }
     };
 
+    const NODE_MATCH_MAP = {
+      m1: 1, m2: 2, m3: 3, m4: 4, m5: 5, m6: 6,
+      m7: 7, m8: 8, m9: 9, m10: 10, m11: 11, m12: 12,
+      m13: 13, finals: 14
+    };
+
+    const NODE_LABELS = {
+      m1: "Upper Bracket - Round 1 - Match 1",
+      m2: "Upper Bracket - Round 1 - Match 2",
+      m3: "Upper Bracket - Round 1 - Match 3",
+      m4: "Upper Bracket - Round 1 - Match 4",
+      m5: "Lower Bracket - Round 2 - Match 5",
+      m6: "Lower Bracket - Round 2 - Match 6",
+      m7: "Upper Bracket - Round 2 - Match 7",
+      m8: "Upper Bracket - Round 2 - Match 8",
+      m9: "Lower Bracket - Round 3 - Match 9",
+      m10: "Lower Bracket - Round 3 - Match 10",
+      m11: "Upper Bracket - Round 4 - Match 11",
+      m12: "Lower Bracket - Round 4 - Match 12",
+      m13: "Lower Bracket - Round 5 - Match 13",
+      finals: "Finals"
+    };
+
+    function getAllianceLoseDestination(matchNum) {
+      if (matchNum === 7) {
+        if (allianceCount === 8) return "m9";
+        if (allianceCount === 7) return "m10";
+        if (allianceCount === 6) return "m9";
+        if (allianceCount === 5) return "m10";
+        if (allianceCount === 4) return "m12";
+      }
+      if (matchNum === 8) {
+        if (allianceCount === 8) return "m10";
+        if (allianceCount === 7) return "m10";
+        if (allianceCount === 6) return "m10";
+        if (allianceCount === 5) return "m10";
+        if (allianceCount === 4) return "m12";
+      }
+      return null;
+    }
+
+    function resolveVisibleNode(nodeId) {
+      if (!nodeId) return null;
+      const visibleNode = getVisibleElementById(nodeId);
+      if (visibleNode) return nodeId;
+
+      const matchNum = NODE_MATCH_MAP[nodeId];
+      const data = matchNum ? BRACKET_RULES[matchNum] : null;
+      if (!data || !data.win) return null;
+      return resolveVisibleNode(data.win);
+    }
+
+    function getResolvedDestinationLabel(nodeId) {
+      const resolvedNode = resolveVisibleNode(nodeId);
+      return resolvedNode ? NODE_LABELS[resolvedNode] : "";
+    }
+
     // 2. 自動從 SVG 方塊讀取 x, y, width, height 並計算圖釘錨點
     function movePinToNode(pinId, nodeId) {
       const pin = document.getElementById(pinId);
@@ -121,8 +249,12 @@
         pin.setAttribute("display", "none");
         return;
       }
-      const box = document.getElementById(nodeId);
+      const box = getVisibleElementById(nodeId);
       if (!box) return;
+      if (box.getAttribute("data-alliance-hidden") === "true") {
+        pin.setAttribute("display", "none");
+        return;
+      }
 
       const x = parseFloat(box.getAttribute("x")) + parseFloat(box.getAttribute("width")) / 2;
       const y = parseFloat(box.getAttribute("y")) + 7; // 圖釘尖端落在方塊上方偏中心位置
@@ -134,14 +266,20 @@
     function renderMatch(matchNum) {
       const data = BRACKET_RULES[matchNum];
       if (!data) return;
+      const currentNode = resolveVisibleNode(data.cur);
+      const winNode = resolveVisibleNode(data.win);
+      const allianceLoseDestination = getAllianceLoseDestination(matchNum);
+      const loseDestination = allianceLoseDestination || data.lose;
+      const loseNode = loseDestination ? resolveVisibleNode(loseDestination) : null;
 
       // 移動圖釘
-      movePinToNode("active-current-pin", data.cur);
-      movePinToNode("active-winner-pin", data.win);
-      movePinToNode("active-loser-pin", data.lose);
+      movePinToNode("active-current-pin", currentNode);
+      movePinToNode("active-winner-pin", winNode);
+      movePinToNode("active-loser-pin", loseNode);
 
       // 更新勝方文字
-      document.getElementById("winner-text").textContent = data.winTxt;
+      document.getElementById("winner-text").textContent =
+        winNode ? getResolvedDestinationLabel(winNode) : "Event Winner";
 
       // 更新敗方文字與圖示 (若 lose 為 null 則切換為淘汰樣式)
       const loserTitle = document.getElementById("loser-title");
@@ -152,8 +290,16 @@
         loserTitle.textContent = "LOSER advances to:";
         loserTitle.setAttribute("y", "136");
         loserTitle.setAttribute("class", "label-title");
-        loserText.textContent = data.loseTxt;
-        loserLegend.setAttribute("display", "inline");
+        if (loseNode) {
+          loserText.textContent = getResolvedDestinationLabel(loseNode);
+          loserLegend.setAttribute("display", "inline");
+        } else {
+          loserTitle.textContent = "LOSER is eliminated";
+          loserTitle.setAttribute("y", "151");
+          loserTitle.setAttribute("class", "label-bold");
+          loserText.textContent = "";
+          loserLegend.setAttribute("display", "none");
+        }
       } else {
         loserTitle.textContent = "LOSER is eliminated";
         loserTitle.setAttribute("y", "151"); // 單行垂直置中
@@ -172,6 +318,7 @@
       : matchGroup
         ? Number(matchGroup[1])
         : parseInt(matchParameter) || 1;
+    loadAllianceCount().then(() => renderMatch(initialMatch));
     renderMatch(initialMatch);
 
     // 若要定時抓取 Cheesy-arena 或區網 JSON 狀態，可取消下方註解：
