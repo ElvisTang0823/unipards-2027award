@@ -428,13 +428,18 @@ html {
   background-position: center;
   background-size: 100%;
 }
-.blinds.background {
-  background-image: url("/assets/scoreboard/background_true.jpeg");
-  opacity: 0.8;/*準備match info要半透明背景*/
+
+.blinds.left.background {
+  background-color: #830f12;
 }
-body[data-reversed="false"] .blinds.background {
-  background-image: url("/assets/scoreboard/background_false.jpeg");
-  opacity: 0.8;/*準備match info要半透明背景*/
+.blinds.right.background {
+  background-color: #004172;
+}
+body[data-reversed="true"] .blinds.left.background {
+  background-color: #004172;
+}
+body[data-reversed="true"] .blinds.right.background {
+  background-color: #830f12;
 }
 .blindsCenter {
   position: absolute;

@@ -811,8 +811,6 @@ const transitionBlankToLogo = function (callback) {
   $(".blindsCenter.full").css({rotateY: "-180deg"});
   $(".blinds.right").transition({queue: false, right: 0}, 1000, "ease");
   $(".blinds.left").transition({queue: false, left: 0}, 1000, "ease", function () {
-    $(".blinds.left").addClass("full");
-    $(".blinds.right").hide();
     setTimeout(function () {
       $(".blindsCenter.blank").transition({queue: false, rotateY: "180deg"}, 500, "ease");
       $(".blindsCenter.full").transition({queue: false, rotateY: "0deg"}, 500, "ease", callback);
@@ -854,8 +852,6 @@ const transitionBlankToSponsor = function (callback) {
   $(".blindsCenter.blank").css({rotateY: "90deg"});
   $(".blinds.right").transition({queue: false, right: 0}, 1000, "ease");
   $(".blinds.left").transition({queue: false, left: 0}, 1000, "ease", function () {
-    $(".blinds.left").addClass("full");
-    $(".blinds.right").hide();
     setTimeout(function () {
       $("#sponsor").show();
       $("#sponsor").transition({queue: false, opacity: 1}, 1000, "ease", callback);
@@ -1005,8 +1001,6 @@ const transitionLogoLumaToBracket = function (callback) {
 const transitionLogoLumaToLogo = function (callback) {
   $(".blinds.right").transition({queue: false, right: 0}, 1000, "ease");
   $(".blinds.left").transition({queue: false, left: 0}, 1000, "ease", function () {
-    $(".blinds.left").addClass("full");
-    $(".blinds.right").hide();
     if (callback) {
       callback();
     }
