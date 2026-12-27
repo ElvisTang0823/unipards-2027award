@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/static/css/lib/bootstrap.min.css"/>
     <link rel="stylesheet" href="/css/audience.css"/>
     <link rel="stylesheet" href="/css/audience-bracket.css"/>
+    <link rel="stylesheet" href="/css/audience-ranking.css"/>
   </head>
   <body>
     <div id="audienceConnectionStatus" role="status" aria-live="polite"></div>
@@ -270,6 +271,34 @@
         <img src="/assets/scoreboard/sponsor_bottom.png" class="sponsor-bottom"/>
       </div>
     </div>
+    <main id="audienceRanking" class="audience-ranking" aria-label="隊伍排名" aria-hidden="true">
+        <div class="rankings-page" data-rankings-display>
+          <section class="standings" aria-label="隊伍排名">
+            <table class="rankings-table rankings-header">
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Team</th>
+                  <th scope="col">RP</th>
+                  <th scope="col">Match</th>
+                  <th scope="col">Auto Fuel</th>
+                  <th scope="col">Tower</th>
+                  <th scope="col">W-L-T</th>
+                  <th scope="col">DQ</th>
+                  <th scope="col">Played</th>
+                </tr>
+              </thead>
+            </table>
+            <div class="rankings-container">
+              <div id="audienceRankingsScroller" class="rankings-scroller">
+                <table data-rankings-table="1" class="rankings-table rankings-body" aria-label="隊伍排名"></table>
+                <table data-rankings-table="2" class="rankings-table rankings-body" aria-hidden="true"></table>
+              </div>
+            </div>
+            <p id="audienceRankingsStatus" class="rankings-status" data-rankings-status role="status" aria-live="polite">正在載入排名…</p>
+          </section>
+        </div>
+    </main>
     <div id="allianceSelectionBackground">
       <img class="alliance-selection-bg" src="/assets/scoreboard/alliance_selection_background.png"/>
       <div class="alliance-selection-video-frame"></div>
@@ -316,6 +345,7 @@
     <script src="/static/js/match_timing.js"></script>
     <script src="/js/qrcode-generator.js"></script>
     <script src="/js/audience-bracket.js"></script>
+    <script src="/js/rankings.js"></script>
     <script src="/js/audience.js"></script>
   </body>
 </html>

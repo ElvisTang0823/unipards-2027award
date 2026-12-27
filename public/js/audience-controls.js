@@ -6,6 +6,7 @@ const audienceModes = [
   { value: 'logo', label: 'Logo' },
   { value: 'logoLuma', label: 'Logo 輪播' },
   { value: 'match', label: '比賽進行' },
+  { value: 'ranking', label: '隊伍排名' },
   { value: 'score', label: '比賽結果' },
   { value: 'sponsor', label: '贊助商' },
   { value: 'timeout', label: '暫停' }
@@ -79,9 +80,13 @@ function handleMessage(message) {
     setActiveMode(message.d.audienceDisplayMode);
   } else if (message.e === 'arena-event' && message.t === 'audienceDisplayMode') {
     setActiveMode(message.d);
+  } else if (message.e === 'audience-local-mode') {
+    setActiveMode(message.mode);
   } else if (message.e === 'audience-command-accepted') {
     const mode = audienceModes.find((item) => item.value === message.mode);
-    pageStatus.textContent = `已送出「${mode ? mode.label : message.mode}」切換指令，等待 Arena 更新。`;
+    pageStatus.textContent = message.mode === 'ranking'
+      ? 'Audience 已切換至隊伍排名，並已送出 Cheesy Arena 空白畫面指令。'
+      : `已送出「${mode ? mode.label : message.mode}」切換指令，等待 Arena 更新。`;
   } else if (message.e === 'audience-command-error') {
     pageStatus.textContent = message.message || '切換 Audience 顯示失敗。';
   }

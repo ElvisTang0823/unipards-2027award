@@ -43,6 +43,8 @@ Audience 顯示頁為 `http://localhost:3000/audience`。可在控制台或按�
 
 Audience 切換至 `bracket` 模式時，會顯示與 `pit-display/playoff.html` 相同的賽程及聯盟編組輪播：賽程顯示 15 秒、聯盟編組顯示 10 秒，並透過 Audience 現有的 WebSocket 接收賽程更新。
 
+Audience 控制台另提供 `ranking` 模式，顯示與 `pit-display/qualification.html` 相同的隊伍排名。此模式由 Audience 本機呈現，並將 Cheesy Arena 顯示設為 `blank`；之後從 Cheesy Arena 或 Audience 控制台切換模式時，Audience 會跟隨新模式。
+
 Pit Display 頁面為 `http://localhost:3000/pit-display`。它依 Cheesy Arena `matchLoad.Match.Type` 自動顯示 practice、qualification 或 playoff 頁面；playoff 頁每 10 秒輪播賽程表及聯盟編組，首次切換至 playoff 時透過 `/api/alliances` 取得一次聯盟資料。聯盟選擇進行時顯示從 Audience 聯盟選擇版面抽出的 `/pit-display/alliance_selection.html`，結束後回到目前比賽類型的頁面。來源檔案保留在 `public/pit-display/`，並於背景預載所有頁面及其資料，減少切換等待；主頁網址維持 `/pit-display`。場次與比賽狀態透過伺服器的 Cheesy Arena WebSocket relay 更新，伺服器依序連線 `10.0.100.5:8080`、`localhost:8080`，需設定有效的 `CHEESY_ARENA_DISPLAY_ID`。
 
 不需使用外部觸發 API 時，可不設定 `EXT_API_TOKEN`。若也不需頁面密碼，將 `.env` 中 `AUTH_PASSWORD` 留空即可：

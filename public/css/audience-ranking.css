@@ -1,0 +1,159 @@
+#audienceRanking {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, #003a4d 1%, #174d5f 60%, #59a0b5 100%);
+  color: #000;
+  font-family: FuturaLT, Arial, sans-serif;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+#audienceRanking .rankings-page {
+  width: calc(100vw - 40px);
+  height: calc(100% - 40px);
+  margin: 20px;
+}
+
+#audienceRanking .standings {
+  height: 100%;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+#audienceRanking .rankings-table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 0;
+  border: none;
+  border-collapse: collapse;
+  color: #000;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  vertical-align: middle;
+}
+
+#audienceRanking .rankings-header {
+  table-layout: auto;
+  margin-bottom: 5px;
+  background-color: #000;
+  color: #fff;
+  font-size: 18px;
+}
+
+#audienceRanking .rankings-header th {
+  padding: 5px;
+}
+
+#audienceRanking .rankings-header th:not(:nth-child(2)),
+#audienceRanking .rankings-body td:not(:nth-child(2)) {
+  width: 10%;
+}
+
+#audienceRanking .rankings-header th:nth-child(2),
+#audienceRanking .rankings-body td:nth-child(2) {
+  width: 30%;
+}
+
+#audienceRanking .rankings-header th:first-child,
+#audienceRanking .rankings-header th:nth-last-child(-n + 2),
+#audienceRanking .rankings-body td:first-child,
+#audienceRanking .rankings-body td:nth-last-child(-n + 2) {
+  width: 4%;
+}
+
+#audienceRanking .rankings-header th:nth-last-child(3),
+#audienceRanking .rankings-body td:nth-last-child(3) {
+  width: 12%;
+}
+
+#audienceRanking .rankings-container {
+  height: calc(100vh - 100px);
+  overflow: hidden;
+}
+
+#audienceRanking .rankings-scroller {
+  will-change: transform;
+}
+
+#audienceRanking .rankings-body td {
+  overflow: hidden;
+  padding: 8px 0;
+  border: 0 solid #0000;
+  border-width: 2px 3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#audienceRanking .rankings-body tr:first-child td {
+  border-top: none;
+}
+
+#audienceRanking .rankings-body td:first-child {
+  border-left: none;
+}
+
+#audienceRanking .rankings-body td:last-child {
+  border-right: none;
+}
+
+#audienceRanking .rankings-body td:first-child,
+#audienceRanking .rankings-body td:nth-child(3) {
+  background-color: #59a4fc;
+}
+
+#audienceRanking .rankings-body td:nth-child(2) {
+  background-color: #d9d9d9;
+}
+
+#audienceRanking .rankings-body td:nth-child(n + 4) {
+  background-color: #fff;
+}
+
+#audienceRanking .team-identity {
+  display: flex;
+  text-align: left;
+}
+
+#audienceRanking .team-logo {
+  flex: 0 0 auto;
+  margin: 0 12px 0 8px;
+  object-fit: contain;
+}
+
+#audienceRanking .team-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+#audienceRanking .team-info .team-number {
+  height: auto;
+  font-size: 20px;
+}
+
+#audienceRanking .team-info .team-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: normal;
+  text-overflow: ellipsis;
+}
+
+#audienceRanking .rankings-status {
+  min-height: 20px;
+  border-top: 1px solid #000;
+  color: #000;
+  font-size: 15px;
+  text-align: right;
+}
+
+#audienceRanking .rankings-status:empty {
+  display: none;
+}

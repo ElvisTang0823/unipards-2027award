@@ -60,6 +60,7 @@ const RANKINGS_REQUEST_TIMEOUT = 3000;
 const BRACKET_REQUEST_TIMEOUT = 3000;
 const ARENA_RESOURCE_REQUEST_TIMEOUT = 5000;
 const BRACKET_SYNC_REQUEST_TIMEOUT = 5000;
+const RANKING_BLANK_ECHO_TIMEOUT = 5000;
 let lastSuccessfulBracketSyncHash = '';
 const bracketSyncInFlight = new Set();
 const MAX_WS_CLIENTS = 16;
@@ -73,6 +74,7 @@ const AUDIENCE_MODES = new Set([
   'logo',
   'logoLuma',
   'match',
+  'ranking',
   'score',
   'sponsor',
   'timeout'
@@ -279,6 +281,10 @@ let matchPlayWebSocketUrls = [];
 let matchPlayHostIndex = 0;
 let matchPlayWebSocket = null;
 let matchPlayConnectionStatus = { status: 'not-configured' };
+let localAudienceMode = null;
+let pendingRankingBlankEcho = false;
+let rankingBlankEchoTimer = null;
+let audienceModeRequestSequence = 0;
 const clients = new Set();
 
 const webSockets = new WebSocketServer({
@@ -289,6 +295,20 @@ const webSockets = new WebSocketServer({
 
 function send(client, message) {
   if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(message));
+}
+
+function clearPendingRankingBlankEcho() {
+  pendingRankingBlankEcho = false;
+  if (rankingBlankEchoTimer) {
+    clearTimeout(rankingBlankEchoTimer);
+    rankingBlankEchoTimer = null;
+  }
+}
+
+function expectRankingBlankEcho() {
+  clearPendingRankingBlankEcho();
+  pendingRankingBlankEcho = true;
+  rankingBlankEchoTimer = setTimeout(clearPendingRankingBlankEcho, RANKING_BLANK_ECHO_TIMEOUT);
 }
 
 function broadcast(message) {
@@ -350,6 +370,15 @@ function connectCheesyArena() {
     const nextState = applyArenaMessage(arenaState, message);
     if (!nextState) return;
     arenaState = nextState;
+    if (message.type === 'audienceDisplayMode') {
+      if (pendingRankingBlankEcho && arenaState.audienceDisplayMode === 'blank') {
+        clearPendingRankingBlankEcho();
+        return;
+      }
+      clearPendingRankingBlankEcho();
+      localAudienceMode = null;
+      audienceModeRequestSequence += 1;
+    }
     broadcast({ e: 'arena-event', t: message.type, d: arenaState[message.type] });
   });
   upstream.on('error', (error) => {
@@ -1498,6 +1527,7 @@ webSockets.on('connection', (client, request) => {
   send(client, { e: 'audience-position', v: audiencePosition });
   send(client, { e: 'c', v: ceremonyVisible ? 1 : 0, i: activeCeremonyId });
   send(client, { e: 'arena-snapshot', d: arenaState });
+  if (localAudienceMode === 'ranking') send(client, { e: 'audience-local-mode', mode: localAudienceMode });
   send(client, { e: 'arena-connection', ...arenaConnectionStatus });
   send(client, { e: 'audience-matchplay-status', ...matchPlayConnectionStatus });
   send(client, { e: 'obs-state', d: obsBridge.getState() });
@@ -1665,13 +1695,31 @@ webSockets.on('connection', (client, request) => {
         send(client, { e: 'audience-command-error', message: 'Cheesy Arena Match Play is not connected.' });
         return;
       }
-      matchPlayWebSocket.send(JSON.stringify({ type: 'setAudienceDisplay', data: message.mode }), (error) => {
+      const requestedMode = message.mode;
+      const arenaMode = requestedMode === 'ranking' ? 'blank' : requestedMode;
+      const requestSequence = ++audienceModeRequestSequence;
+      if (requestedMode === 'ranking') expectRankingBlankEcho();
+      matchPlayWebSocket.send(JSON.stringify({ type: 'setAudienceDisplay', data: arenaMode }), (error) => {
         if (error) {
+          if (requestedMode === 'ranking' && requestSequence === audienceModeRequestSequence) {
+            clearPendingRankingBlankEcho();
+          }
           console.warn(`Failed to send audience display mode: ${error.message}`);
           send(client, { e: 'audience-command-error', message: 'Failed to send the audience display mode.' });
           return;
         }
-        send(client, { e: 'audience-command-accepted', mode: message.mode });
+        if (requestSequence !== audienceModeRequestSequence) {
+          send(client, { e: 'audience-command-accepted', mode: requestedMode });
+          return;
+        }
+        if (requestedMode === 'ranking') {
+          localAudienceMode = 'ranking';
+        } else {
+          clearPendingRankingBlankEcho();
+          localAudienceMode = null;
+        }
+        broadcast({ e: 'audience-local-mode', mode: requestedMode });
+        send(client, { e: 'audience-command-accepted', mode: requestedMode });
       });
       return;
     }

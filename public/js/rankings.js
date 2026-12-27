@@ -1,10 +1,14 @@
-const rankingsContainer = document.querySelector('.rankings-container');
-const scroller = document.getElementById('scroller');
+(() => {
+const rankingsRoot = document.querySelector('[data-rankings-display]');
+if (!rankingsRoot) return;
+
+const rankingsContainer = rankingsRoot.querySelector('.rankings-container');
+const scroller = rankingsRoot.querySelector('.rankings-scroller');
 const rankingsTables = [
-  document.getElementById('rankings1'),
-  document.getElementById('rankings2')
+  rankingsRoot.querySelector('[data-rankings-table="1"]'),
+  rankingsRoot.querySelector('[data-rankings-table="2"]')
 ];
-const rankingsStatus = document.getElementById('rankingsStatus');
+const rankingsStatus = rankingsRoot.querySelector('[data-rankings-status]');
 const initialDwellMs = 3000;
 const updateIntervalMs = 10000;
 const requestedScrollMsPerRow = Number(new URLSearchParams(window.location.search).get('scrollMsPerRow'));
@@ -179,3 +183,4 @@ updateStaticRankings();
 window.addEventListener('resize', () => {
   if (rankingsData) updateStaticRankings();
 });
+})();

@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/css/rankings.css">
 </head>
 <body>
-  <main class="rankings-page">
+  <main class="rankings-page" data-rankings-display>
     <section class="standings" aria-label="隊伍排名">
       <table class="rankings-table rankings-header">
         <thead>
@@ -28,11 +28,11 @@
       </table>
       <div class="rankings-container">
         <div id="scroller" class="rankings-scroller">
-          <table id="rankings1" class="rankings-table rankings-body" aria-label="隊伍排名"></table>
-          <table id="rankings2" class="rankings-table rankings-body" aria-hidden="true"></table>
+          <table id="rankings1" data-rankings-table="1" class="rankings-table rankings-body" aria-label="隊伍排名"></table>
+          <table id="rankings2" data-rankings-table="2" class="rankings-table rankings-body" aria-hidden="true"></table>
         </div>
       </div>
-      <p id="rankingsStatus" class="rankings-status" role="status" aria-live="polite">正在載入排名…</p>
+      <p id="rankingsStatus" class="rankings-status" data-rankings-status role="status" aria-live="polite">正在載入排名…</p>
     </section>
   </main>
   <script src="/js/rankings.js" defer></script>

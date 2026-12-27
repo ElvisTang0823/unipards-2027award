@@ -420,7 +420,7 @@ body[data-screen="intro"] #matchCircle {
 body[data-screen="bracket"] #matchCircle {
   display: none;
 }
-body[data-bracket-stable="true"] #blindsContainer .blindsCenter.full {
+body[data-center-logo-hidden="true"] #blindsContainer .blindsCenter.full {
   display: none;
 }
 body[data-screen="intro"] #matchOverlayContainer {

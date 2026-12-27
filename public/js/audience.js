@@ -30,6 +30,9 @@ const toFiniteNumber = function (value) {
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 };
+const setCenterLogoHidden = function (hidden) {
+  document.body.dataset.centerLogoHidden = String(hidden);
+};
 
 const applyDisplaySides = function (urlParams) {
   const reversed = urlParams.get("reversed") === "true";
@@ -487,7 +490,7 @@ const executeTransitionQueue = function () {
       // When the current transition is complete, call this method again to invoke the next one in the queue.
       currentScreen = targetScreen;
       document.body.dataset.screen = targetScreen;
-      document.body.dataset.bracketStable = String(targetScreen === "bracket");
+      setCenterLogoHidden(!["logo", "logoLuma", "score"].includes(targetScreen));
       if (targetScreen === "intro" || targetScreen === "blank") {
         applyAudiencePosition(audiencePosition, false);
       }
@@ -501,9 +504,7 @@ const executeTransitionQueue = function () {
       return;
     }
 
-    if (currentScreen === "bracket") {
-      document.body.dataset.bracketStable = "false";
-    }
+    setCenterLogoHidden(true);
 
     if (targetScreen === "sponsor") {
       initializeSponsorDisplay();
@@ -877,6 +878,7 @@ const transitionAllianceSelectionToBlank = function (callback) {
 };
 
 const transitionBlankToAllianceSelection = function (callback) {
+  setCenterLogoHidden(true);
   $('#allianceSelectionBackground').show();
   $('#allianceSelectionCentering').css("right", "-60em").show();
   $('#allianceSelectionCentering').transition({queue: false, right: "6vw"}, 500, "ease", callback);
@@ -889,6 +891,19 @@ const transitionBlankToBracket = function (callback) {
     setTimeout(function () {
       transitionLogoToBracket(callback);
     }, 50);
+  });
+};
+
+const transitionBlankToRanking = function (callback) {
+  setCenterLogoHidden(true);
+  $("#audienceRanking").show().attr("aria-hidden", "false").css("opacity", 0);
+  $("#audienceRanking").transition({queue: false, opacity: 1}, 500, "ease", callback);
+};
+
+const transitionRankingToBlank = function (callback) {
+  $("#audienceRanking").transition({queue: false, opacity: 0}, 500, "ease", function () {
+    $("#audienceRanking").hide().attr("aria-hidden", "true");
+    callback();
   });
 };
 
@@ -935,10 +950,12 @@ const showMatchIntro = async function (callback) {
 };
 
 const transitionBlankToIntro = function (callback) {
+  setCenterLogoHidden(true);
   showMatchIntro(callback);
 };
 
 const transitionBlankToLogo = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.blank").css({rotateY: "0deg"});
   $(".blindsCenter.full").css({rotateY: "-180deg"});
   $(".blinds.right").transition({queue: false, right: 0}, 1000, "ease");
@@ -951,11 +968,13 @@ const transitionBlankToLogo = function (callback) {
 };
 
 const transitionBlankToLogoLuma = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.blank").css({rotateY: "180deg"});
   $(".blindsCenter.full").transition({queue: false, rotateY: "0deg"}, 1000, "ease", callback);
 };
 
 const transitionBlankToMatch = function (callback) {
+  setCenterLogoHidden(true);
   $("#overlayCentering").transition(overlayCenteringShowParams, 500, "ease", function () {
     $(".teams").css("display", "flex");
     $(".score-fields").css("display", "flex");
@@ -973,6 +992,7 @@ const transitionBlankToMatch = function (callback) {
 };
 
 const transitionBlankToScore = function (callback) {
+  setCenterLogoHidden(false);
   transitionBlankToLogo(function () {
     setTimeout(function () {
       transitionLogoToScore(callback);
@@ -981,6 +1001,7 @@ const transitionBlankToScore = function (callback) {
 };
 
 const transitionBlankToSponsor = function (callback) {
+  setCenterLogoHidden(true);
   $(".blindsCenter.blank").css({rotateY: "90deg"});
   $(".blinds.right").transition({queue: false, right: 0}, 1000, "ease");
   $(".blinds.left").transition({queue: false, left: 0}, 1000, "ease", function () {
@@ -992,6 +1013,7 @@ const transitionBlankToSponsor = function (callback) {
 };
 
 const transitionBlankToTimeout = function (callback) {
+  setCenterLogoHidden(true);
   $("#eventMatchInfo").transition({queue: false, height: eventMatchInfoUp}, 500, "ease", function () {
     $("#eventMatchInfo").hide();
     $(".score").transition({queue: false, width: scoreIn}, 500, "ease", function () {
@@ -1011,6 +1033,7 @@ const transitionBracketToBlank = function (callback) {
 };
 
 const transitionBracketToLogo = function (callback) {
+  setCenterLogoHidden(false);
   $("#bracket").transition({queue: false, opacity: 0}, 500, "ease", function () {
     $("#bracket").hide();
   });
@@ -1024,6 +1047,7 @@ const transitionBracketToLogoLuma = function (callback) {
 };
 
 const transitionBracketToScore = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.full").transition({queue: false, top: scoreLogoTop, scale: 1}, 1000, "ease");
   $("#bracket").transition({queue: false, opacity: 0}, 1000, "ease", function () {
     $("#bracket").hide();
@@ -1064,6 +1088,7 @@ const transitionIntroToMatch = function (callback) {
 };*/
 
 const transitionLogoToBlank = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.blank").transition({queue: false, rotateY: "360deg"}, 500, "ease");
   $(".blindsCenter.full").transition({queue: false, rotateY: "180deg"}, 500, "ease", function () {
     setTimeout(function () {
@@ -1076,12 +1101,14 @@ const transitionLogoToBlank = function (callback) {
 };
 
 const transitionLogoToBracket = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.full").transition({queue: false, top: bracketLogoTop, scale: bracketLogoScale}, 625, "ease");
   $("#bracket").show();
   $("#bracket").transition({queue: false, opacity: 1}, 1000, "ease", callback);
 };
 
 const transitionLogoToLogoLuma = function (callback) {
+  setCenterLogoHidden(false);
   $(".blinds.left").removeClass("full");
   $(".blinds.right").show();
   $(".blinds.right").transition({queue: false, right: "-50%"}, 1000, "ease");
@@ -1093,12 +1120,14 @@ const transitionLogoToLogoLuma = function (callback) {
 };
 
 const transitionLogoToScore = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.full").transition({queue: false, top: scoreLogoTop}, 625, "ease");
   $("#finalScore").show();
   $("#finalScore").transition({queue: false, opacity: 1}, 1000, "ease", callback);
 };
 
 const transitionLogoToSponsor = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.full").transition({queue: false, rotateY: "90deg"}, 750, "ease", function () {
     $("#sponsor").show();
     $("#sponsor").transition({queue: false, opacity: 1}, 1000, "ease", callback);
@@ -1106,6 +1135,7 @@ const transitionLogoToSponsor = function (callback) {
 };
 
 const transitionLogoLumaToBlank = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.full").transition({queue: false, rotateY: "180deg"}, 1000, "ease", callback);
 };
 
@@ -1116,6 +1146,7 @@ const transitionLogoLumaToBracket = function (callback) {
 };
 
 const transitionLogoLumaToLogo = function (callback) {
+  setCenterLogoHidden(false);
   $(".blinds.right").transition({queue: false, right: 0}, 1000, "ease");
   $(".blinds.left").transition({queue: false, left: 0}, 1000, "ease", function () {
     if (callback) {
@@ -1157,6 +1188,7 @@ const transitionScoreToBlank = function (callback) {
 };
 
 const transitionScoreToBracket = function (callback) {
+  setCenterLogoHidden(false);
   $(".blindsCenter.full").transition({queue: false, top: bracketLogoTop, scale: bracketLogoScale}, 1000, "ease");
   $("#finalScore").transition({queue: false, opacity: 0}, 1000, "ease", function () {
     $("#finalScore").hide();
@@ -1166,6 +1198,7 @@ const transitionScoreToBracket = function (callback) {
 };
 
 const transitionScoreToLogo = function (callback) {
+  setCenterLogoHidden(false);
   $("#finalScore").transition({queue: false, opacity: 0}, 500, "ease", function () {
     $("#finalScore").hide();
   });
@@ -1203,6 +1236,7 @@ const transitionSponsorToBracket = function (callback) {
 };
 
 const transitionSponsorToLogo = function (callback) {
+  setCenterLogoHidden(false);
   $("#sponsor").transition({queue: false, opacity: 0}, 1000, "ease", function () {
     $(".blindsCenter.full").transition({queue: false, rotateY: "0deg"}, 750, "ease", callback);
     $("#sponsor").hide();
@@ -1317,6 +1351,7 @@ $(function () {
   const urlParams = new URLSearchParams(window.location.search);
   document.body.style.backgroundColor = urlParams.get("background");
   document.body.dataset.screen = currentScreen;
+  setCenterLogoHidden(true);
   const sides = applyDisplaySides(urlParams);
   redSide = sides.redSide;
   blueSide = sides.blueSide;
@@ -1399,6 +1434,8 @@ $(function () {
         Object.entries(message.d).forEach(function ([type, data]) {
           if (data !== null) dispatchArenaEvent(type, data);
         });
+      } else if (message.e === "audience-local-mode" && typeof message.mode === "string") {
+        handleAudienceDisplayMode(message.mode);
       } else if (message.e === "bracket-refresh") {
         window.audienceBracketDisplay.refresh();
       } else if (message.e === "audience-matchplay-status") {
@@ -1451,6 +1488,7 @@ $(function () {
       logo: transitionBlankToLogo,
       logoLuma: transitionBlankToLogoLuma,
       match: transitionBlankToMatch,
+      ranking: transitionBlankToRanking,
       score: transitionBlankToScore,
       sponsor: transitionBlankToSponsor,
       timeout: transitionBlankToTimeout,
@@ -1482,6 +1520,9 @@ $(function () {
     match: {
       blank: transitionMatchToBlank,
       intro: transitionMatchToIntro,
+    },
+    ranking: {
+      blank: transitionRankingToBlank
     },
     score: {
       blank: transitionScoreToBlank,
