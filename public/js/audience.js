@@ -13,6 +13,9 @@ let currentScreen = "blank";
 let redSide;
 let blueSide;
 let currentMatch;
+let teamRankingsById = new Map();
+let teamRankingsLoaded = false;
+let teamRankingsRequest = null;
 let cachedPlayoffAllianceCount = null;
 let playoffAllianceCountRequest = null;
 let pendingMatchTimeData = null;
@@ -191,6 +194,87 @@ const setTeamAvatar = function (element, teamId) {
   element.attr("src", getAvatarUrl(teamId));
 };
 
+const createMatchIntroTeamCards = function () {
+  for (const side of ["left", "right"]) {
+    const cards = [];
+    for (let position = 1; position <= 3; position += 1) {
+      const card = $("<article>", {class: "match-intro-team"});
+      const header = $("<div>", {class: "match-intro-team-header"});
+      const avatar = $("<img>", {class: "match-intro-avatar", alt: ""});
+      const number = $("<span>", {class: "match-intro-number"});
+      const rank = $("<span>", {class: "match-intro-rank"});
+      const name = $("<div>", {class: "match-intro-name"});
+      header.append(avatar, number, rank);
+      card.append(header, name);
+      cards.push(card);
+    }
+    $(`#${side}IntroTeams`).append(cards);
+  }
+};
+
+const updateMatchIntro = function (match) {
+  const playoff = isPlayoffMatch(match);
+  const matchType = String(match.Type || "").toLowerCase();
+  const qualification = match.Type === 2 || matchType === "2" ||
+    matchType === "qualification" || matchType === "qual";
+  $("body").attr("data-qualification", String(qualification));
+
+  for (const [alliance, side] of [["Red", redSide], ["Blue", blueSide]]) {
+    $(`#${side}IntroSide`).attr("data-color", alliance.toLowerCase());
+    const allianceNumber = match[`Playoff${alliance}Alliance`];
+    $(`#${side}IntroAlliance`).text(playoff && allianceNumber ? `ALLIANCE ${allianceNumber}` : "");
+    $(`#${side}IntroTeams .match-intro-team`).each(function (index) {
+      const teamId = match[`${alliance}${index + 1}`];
+      const team = teamRankingsById.get(String(teamId));
+      const card = $(this);
+      card.attr("data-color", alliance.toLowerCase()).toggle(Boolean(teamId));
+      card.find(".match-intro-number").text(teamId || "");
+      card.find(".match-intro-name").text(team ? team.Nickname || "" : "");
+      card.find(".match-intro-rank").text(
+        qualification && team && team.Rank !== null && team.Rank !== undefined
+          ? String(team.Rank)
+          : ""
+      );
+      setTeamAvatar(card.find(".match-intro-avatar"), teamId);
+    });
+  }
+};
+
+const loadMatchIntroRankings = function (refresh = false) {
+  if (teamRankingsRequest) return teamRankingsRequest;
+  if (teamRankingsLoaded && !refresh) return Promise.resolve(true);
+
+  const request = fetch("/api/rankings", {cache: "no-store"})
+    .then(function (response) {
+      if (!response.ok) throw new Error("Rankings data unavailable");
+      return response.json();
+    })
+    .then(function (data) {
+      if (!isRecord(data) || !Array.isArray(data.Rankings)) {
+        throw new Error("Rankings data has an invalid shape");
+      }
+      teamRankingsById = new Map(data.Rankings
+        .filter(function (team) {
+          return isRecord(team) && team.TeamId !== null && team.TeamId !== undefined;
+        })
+        .map(function (team) {
+          return [String(team.TeamId), team];
+        }));
+      teamRankingsLoaded = true;
+      if (currentMatch) updateMatchIntro(currentMatch);
+      return true;
+    })
+    .catch(function (error) {
+      console.warn("Failed to load match intro team rankings:", error);
+      return false;
+    })
+    .finally(function () {
+      if (teamRankingsRequest === request) teamRankingsRequest = null;
+    });
+  teamRankingsRequest = request;
+  return request;
+};
+
 const isPlayoffMatch = function (match) {
   return Boolean(match && (match.Type === 3 || String(match.Type || "").toLowerCase() === "playoff"));
 };
@@ -364,7 +448,20 @@ const applyAudiencePosition = function (position, animate = true) {
     });
     $("#timeoutDetails").css({transformOrigin: "center bottom", top: "auto", bottom: 0});
   }
-  if (animate && (currentScreen === "intro" || currentScreen === "match")) {
+  if (document.body.dataset.screen === "intro") {
+    overlayCentering.css({
+      transform: "none",
+      transformOrigin: "center center",
+      top: 0,
+      bottom: 0,
+      height: "100vh"
+    });
+  } else {
+    overlayCentering.css("transform", `scale(${audienceZoomFactor})`);
+    overlayCentering.css("height", "");
+  }
+  if (animate && document.body.dataset.screen !== "intro" &&
+      (currentScreen === "intro" || currentScreen === "match")) {
     overlayCentering.transition(overlayCenteringShowParams, 500, "ease");
   }
 };
@@ -389,6 +486,11 @@ const executeTransitionQueue = function () {
     const callback = function () {
       // When the current transition is complete, call this method again to invoke the next one in the queue.
       currentScreen = targetScreen;
+      document.body.dataset.screen = targetScreen;
+      document.body.dataset.bracketStable = String(targetScreen === "bracket");
+      if (targetScreen === "intro" || targetScreen === "blank") {
+        applyAudiencePosition(audiencePosition, false);
+      }
       updateIntroBracket();
       transitionInProgress = false;
       setTimeout(executeTransitionQueue, 100);  // A small delay is needed to avoid visual glitches.
@@ -397,6 +499,10 @@ const executeTransitionQueue = function () {
     if (targetScreen === currentScreen) {
       callback();
       return;
+    }
+
+    if (currentScreen === "bracket") {
+      document.body.dataset.bracketStable = "false";
     }
 
     if (targetScreen === "sponsor") {
@@ -460,7 +566,10 @@ const handleMatchLoad = function (data) {
   $(".timeout-match-info").toggle(playoff);
   const matchName = getMatchName(match);
   $("#matchName").text(matchName);
+  $("#eventMatchName").text(matchName);
   $("#Timeout-Name").text(matchName);
+  updateMatchIntro(match);
+  loadMatchIntroRankings(true);
 };
 
 // Handles a websocket message to update the match time countdown.
@@ -666,8 +775,7 @@ const handleScorePosted = function (data) {
   $imgs2.slice($BlueWinRP).addClass('NoGetRP').removeClass('BlueGetRP');
   $("#finalMatchName").text(getMatchName(data.Match) || "\u00a0");
 
-  // Reload the bracket to reflect any changes.
-  $("#bracketSvg").attr("src", "/api/bracket/svg?activeMatch=saved&v=" + new Date().getTime());
+  window.audienceBracketDisplay.refresh();
 
   if (data.Match.Type === matchTypePlayoff) {
     // Hide bonus ranking points and show playoff-only fields.
@@ -794,16 +902,40 @@ const handleMatchTimingMessage = function (data) {
   }
 };
 
+const showMatchIntro = async function (callback) {
+  const rankingsLoaded = await loadMatchIntroRankings();
+  if (currentMatch) updateMatchIntro(currentMatch);
+  if (!rankingsLoaded) {
+    console.warn("Showing match intro without refreshed ranking data.");
+  }
+
+  document.body.dataset.screen = "intro";
+  applyAudiencePosition(audiencePosition, false);
+  const header = $("#matchIntroHeader");
+  const content = $("#matchIntroContent");
+  const leftSide = $("#leftIntroSide");
+  const rightSide = $("#rightIntroSide");
+  const details = content.find(".match-intro-alliance, .match-intro-teams, .match-intro-vs");
+
+  $("#matchOverlayContainer").css("opacity", 1);
+  header.stop(true, true).css({top: -header.outerHeight(), opacity: 0});
+  details.stop(true, true).css("opacity", 0);
+  leftSide.stop(true, true).css("left", "-50%");
+  rightSide.stop(true, true).css("right", "-50%");
+
+  let completed = 0;
+  const finishEntrance = function () {
+    completed += 1;
+    if (completed === 4) callback();
+  };
+  leftSide.transition({queue: false, left: 0}, 650, "ease", finishEntrance);
+  rightSide.transition({queue: false, right: 0}, 650, "ease", finishEntrance);
+  header.transition({queue: false, top: 0, opacity: 1}, 650, "ease", finishEntrance);
+  details.transition({queue: false, opacity: 1}, 650, "ease", finishEntrance);
+};
+
 const transitionBlankToIntro = function (callback) {
-  $("#overlayCentering").transition(overlayCenteringShowParams, 500, "ease", function () {
-    $(".teams").css("display", "flex");
-    $(".avatars").css("display", "flex");
-    $(".avatars").css("opacity", 1);
-    $(".score").transition({queue: false, width: scoreMid}, 500, "ease", function () {
-      $("#eventMatchInfo").css("display", "flex");
-      $("#eventMatchInfo").transition({queue: false, height: eventMatchInfoDown}, 500, "ease", callback);
-    });
-  });
+  showMatchIntro(callback);
 };
 
 const transitionBlankToLogo = function (callback) {
@@ -907,29 +1039,14 @@ const transitionBracketToSponsor = function (callback) {
 };
 
 const transitionIntroToBlank = function (callback) {
-  $("#eventMatchInfo").transition({queue: false, height: eventMatchInfoUp}, 500, "ease", function () {
-    $("#eventMatchInfo").hide();
-    $(".score").transition({queue: false, width: scoreIn}, 500, "ease", function () {
-      $(".avatars").css("opacity", 0);
-      $(".avatars").hide();
-      $(".teams").hide();
-      $("#overlayCentering").transition(overlayCenteringHideParams, 1000, "ease", callback);
-    });
-  });
+  $("#matchOverlayContainer").transition({queue: false, opacity: 0}, 350, "ease", callback);
 };
 
 const transitionIntroToMatch = function (callback) {
-  $(".avatars").transition({queue: false, opacity: 0}, 500, "ease", function () {
-    $(".avatars").hide();
-  });
-  $(".score-fields").css("display", "flex");
-  $(".score-fields").transition({queue: false, width: scoreFieldsOut}, 500, "ease");
-  $("#logo").transition({queue: false, top: logoUp}, 500, "ease");
-  $(".score").transition({queue: false, width: scoreOut}, 500, "ease", function () {
-    $(".score-number").transition({queue: false, opacity: 1}, 750, "ease");
-    $("#matchTime").transition({queue: false, opacity: 1}, 750, "ease", callback);
-    $(".score-fields").transition({queue: false, opacity: 1}, 750, "ease");
-    hubActiveController.restartPendingHubActiveIndicators();
+  $("#matchOverlayContainer").transition({queue: false, opacity: 0}, 350, "ease", function () {
+    document.body.dataset.screen = "match";
+    applyAudiencePosition(audiencePosition, false);
+    transitionBlankToMatch(callback);
   });
 };
 
@@ -1030,17 +1147,7 @@ const transitionMatchToBlank = function (callback) {
 };
 
 const transitionMatchToIntro = function (callback) {
-  $(".score-number").transition({queue: false, opacity: 0}, 300, "linear");
-  $(".score-fields").transition({queue: false, opacity: 0}, 300, "ease");
-  $("#matchTime").transition({queue: false, opacity: 0}, 300, "linear", function () {
-    $(".score-fields").transition({queue: false, width: 0}, 500, "ease");
-    $("#logo").transition({queue: false, top: logoDown}, 500, "ease");
-    $(".score").transition({queue: false, width: scoreMid}, 500, "ease", function () {
-      $(".score-fields").hide();
-      $(".avatars").css("display", "flex");
-      $(".avatars").transition({queue: false, opacity: 1}, 500, "ease", callback);
-    });
-  });
+  showMatchIntro(callback);
 };
 
 const transitionScoreToBlank = function (callback) {
@@ -1209,6 +1316,7 @@ $(function () {
   // Read the configuration for this display from the URL query string.
   const urlParams = new URLSearchParams(window.location.search);
   document.body.style.backgroundColor = urlParams.get("background");
+  document.body.dataset.screen = currentScreen;
   const sides = applyDisplaySides(urlParams);
   redSide = sides.redSide;
   blueSide = sides.blueSide;
@@ -1225,6 +1333,7 @@ $(function () {
   $("#overlayCentering").css("transform", `scale(${audienceZoomFactor})`);
   const requestedPosition = urlParams.get("overlayLocation");
   applyAudiencePosition(requestedPosition === "top" ? "top" : "bottom", false);
+  createMatchIntroTeamCards();
 
   const eventHandlers = {
     allianceSelection: function (event) {
@@ -1290,6 +1399,8 @@ $(function () {
         Object.entries(message.d).forEach(function ([type, data]) {
           if (data !== null) dispatchArenaEvent(type, data);
         });
+      } else if (message.e === "bracket-refresh") {
+        window.audienceBracketDisplay.refresh();
       } else if (message.e === "audience-matchplay-status") {
         setConnectionStatus(message.status === "connected" ? "" : `Match Play ${message.status}`);
       } else if (message.e === "audience-position") {
