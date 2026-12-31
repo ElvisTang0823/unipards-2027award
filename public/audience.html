@@ -139,116 +139,113 @@
       </div>
       <div id="finalScoreCentering">
         <div id="finalScore">
-          <div id="finalResultIndicators">
-            <div class="final-result-indicator-slot">
-              <div class="final-result-indicator" id="leftFinalResultIndicator">
-                <img src="/assets/scoreboard/winLOGO.png" class="win-indicator">
-                <div></div>
+          <header class="final-header">
+            <img class="final-scorebug final-scorebug-left" src="/assets/scoreboard/scorebug_left.png" alt="">
+            <div class="final-match-name" id="finalMatchName">&nbsp;</div>
+            <img class="final-scorebug final-scorebug-right" src="/assets/scoreboard/scorebug_right.png" alt="">
+          </header>
+          <section class="final-side-panel reversible-left" id="leftFinalPanel" aria-label="左側聯盟">
+            <div class="final-result-indicator" id="leftFinalResultIndicator">
+              <img src="/assets/scoreboard/winLOGO.png" class="win-indicator" alt="">
+              <div></div>
+            </div>
+            <div class="final-team-rows" id="leftFinalTeamRows"></div>
+            <div class="final-rank-point playoff-hidden-field">
+              <div class="final-rank-point-text">RANKING POINTS</div>
+              <div id="leftFinalEnergizedBonusRankingPoint">
+                <img src="/assets/scoreboard/energizedRP.png" class="RP-block" alt="">
+              </div>
+              <div id="leftFinalSuperchargedBonusRankingPoint">
+                <img src="/assets/scoreboard/superRP.png" class="RP-block" alt="">
+              </div>
+              <div class="traversal-bonus-field" id="leftFinalTraversalBonusRankingPoint">
+                <img src="/assets/scoreboard/towerRP.png" class="RP-block" alt="">
+              </div>
+              <div id="leftFinalRankingPoints">
+                <img src="/assets/scoreboard/winRP.png" class="RP-block" alt="">
+                <img src="/assets/scoreboard/winRP.png" class="RP-block" alt="">
+                <img src="/assets/scoreboard/winRP.png" class="RP-block" alt="">
               </div>
             </div>
-            <div class="final-result-indicator-slot">
-              <div class="final-result-indicator" id="rightFinalResultIndicator">
-                <img src="/assets/scoreboard/winLOGO.png" class="win-indicator">
-                <div></div>
+            <div class="final-playoff-wins playoff-only-field" id="leftFinalPlayoffWins">
+              <span class="final-playoff-wins-value" id="leftFinalWins"></span>
+              <span class="final-playoff-wins-label">WINS</span>
+            </div>
+            <div class="final-destination playoff-only-field" id="leftFinalDestination"></div>
+          </section>
+          <section class="final-side-panel reversible-right" id="rightFinalPanel" aria-label="右側聯盟">
+            <div class="final-result-indicator" id="rightFinalResultIndicator">
+              <img src="/assets/scoreboard/winLOGO.png" class="win-indicator" alt="">
+              <div></div>
+            </div>
+            <div class="final-team-rows" id="rightFinalTeamRows"></div>
+            <div class="final-rank-point playoff-hidden-field">
+              <div class="final-rank-point-text">RANKING POINTS</div>
+              <div id="rightFinalEnergizedBonusRankingPoint">
+                <img src="/assets/scoreboard/energizedRP.png" class="RP-block" alt="">
+              </div>
+              <div id="rightFinalSuperchargedBonusRankingPoint">
+                <img src="/assets/scoreboard/superRP.png" class="RP-block" alt="">
+              </div>
+              <div id="rightFinalTraversalBonusRankingPoint">
+                <img src="/assets/scoreboard/towerRP.png" class="RP-block" alt="">
+              </div>
+              <div id="rightFinalRankingPoints">
+                <img src="/assets/scoreboard/winRP.png" class="RP-block" alt="">
+                <img src="/assets/scoreboard/winRP.png" class="RP-block" alt="">
+                <img src="/assets/scoreboard/winRP.png" class="RP-block" alt="">
               </div>
             </div>
-          </div>
-          <div class="final-score-row">
-            <div class="final-score reversible-left" id="leftFinalScore"></div>
-            <div class="final-score reversible-right" id="rightFinalScore"></div>
-          </div>
-          <div class="final-score-row">
-            <div class="final-breakdown final-breakdown-teams">
-              <div class="final-teams reversible-left">
+            <div class="final-playoff-wins playoff-only-field" id="rightFinalPlayoffWins">
+              <span class="final-playoff-wins-value" id="rightFinalWins"></span>
+              <span class="final-playoff-wins-label">WINS</span>
+            </div>
+            <div class="final-destination playoff-only-field" id="rightFinalDestination"></div>
+          </section>
+          <main class="final-center-panel">
+            <div class="final-score-tiles">
+              <div class="final-score reversible-left">
+                <div class="final-score-label playoff-hidden-field" id="leftFinalColorLabel"></div>
                 <div class="final-alliance playoff-only-field" id="leftFinalAlliance"></div>
-                <div id="leftFinalTeamRows"></div>
+                <div class="final-score-value" id="leftFinalScore"></div>
               </div>
-              <div class="playoff-hidden-field final-rank-point">
-                <div class="final-rank-point-text">RANKING POINTS<br/></div>
-                <div id="leftFinalEnergizedBonusRankingPoint">
-                  <img src="/assets/scoreboard/energizedRP.png" class="RP-block ">
-                </div>
-                <div id="leftFinalSuperchargedBonusRankingPoint">
-                  <img src="/assets/scoreboard/superRP.png" class="RP-block ">
-                </div>
-                <div class="traversal-bonus-field" id="leftFinalTraversalBonusRankingPoint">
-                  <img src="/assets/scoreboard/towerRP.png" class="RP-block ">
-                </div>
-                <div id="leftFinalRankingPoints">
-                  <img src="/assets/scoreboard/winRP.png" class="RP-block">
-                  <img src="/assets/scoreboard/winRP.png" class="RP-block">
-                  <img src="/assets/scoreboard/winRP.png" class="RP-block">
-                </div>
-              </div>
-              <div class="playoff-only-field">
-                <div class="final-destination" id="leftFinalDestination"></div>
-              </div>
-            </div>
-            <div class="final-breakdown" id="leftFinalBreakdown">
-              <div id="leftFinalAutoFuelPoints"></div>
-              <div id="leftFinalAutoTowerPoints"></div>
-              <div id="leftFinalTeleopFuelPoints"></div>
-              <div id="leftFinalTeleopTowerPoints"></div>
-              <div id="leftFinalFoulPoints"></div>
-              <div class="playoff-only-field">
-                <div>&nbsp;</div>
-                <div id="leftFinalWins"></div>
-              </div>
-            </div>
-            <div class="final-breakdown" id="centerFinalBreakdown">
-              <div>Auto Fuel</div>
-              <div>Auto Tower</div>
-              <div>Teleop Fuel</div>
-              <div>Teleop Tower</div>
-              <div>PENALTY</div>
-              <div class="playoff-only-field">
-                <div>&nbsp;</div>
-                <div>Wins</div>
-              </div>
-            </div>
-            <div class="final-breakdown" id="rightFinalBreakdown">
-              <div id="rightFinalAutoFuelPoints"></div>
-              <div id="rightFinalAutoTowerPoints"></div>
-              <div id="rightFinalTeleopFuelPoints"></div>
-              <div id="rightFinalTeleopTowerPoints"></div>
-              <div id="rightFinalFoulPoints"></div>
-              <div class="playoff-only-field">
-                <div>&nbsp;</div>
-                <div id="rightFinalWins"></div>
-              </div>
-            </div>
-            <div class="final-breakdown final-breakdown-teams">
-              <div class="final-teams reversible-right">
+              <div class="final-score reversible-right">
+                <div class="final-score-label playoff-hidden-field" id="rightFinalColorLabel"></div>
                 <div class="final-alliance playoff-only-field" id="rightFinalAlliance"></div>
-                <div id="rightFinalTeamRows"></div>
-              </div>
-              <div class="playoff-hidden-field final-rank-point">
-                <div class="final-rank-point-text">RANKING POINTS<br/></div>
-                <div id="rightFinalEnergizedBonusRankingPoint">
-                  <img src="/assets/scoreboard/energizedRP.png" class="RP-block ">
-                </div>
-                <div id="rightFinalSuperchargedBonusRankingPoint">
-                  <img src="/assets/scoreboard/superRP.png" class="RP-block ">
-                </div>
-                <div id="rightFinalTraversalBonusRankingPoint">
-                  <img src="/assets/scoreboard/towerRP.png" class="RP-block ">
-                </div>
-                <div id="rightFinalRankingPoints">
-                  <img src="/assets/scoreboard/winRP.png" class="RP-block">
-                  <img src="/assets/scoreboard/winRP.png" class="RP-block">
-                  <img src="/assets/scoreboard/winRP.png" class="RP-block">
-                </div>
-              </div>
-              <div class="playoff-only-field">
-                <div class="final-destination" id="rightFinalDestination"></div>
+                <div class="final-score-value" id="rightFinalScore"></div>
               </div>
             </div>
-          </div>
-          <div class="final-score-row" id="finalEventMatchInfo">
-            <div class="final-footer">NKS Award</div>
-            <div class="final-footer" id="finalMatchName">&nbsp;</div>
-          </div>
-          <div id="finalTiebreakReason"></div>
+            <div class="final-breakdown">
+              <div class="final-breakdown-heading">AUTO</div>
+              <div class="final-breakdown-line">
+                <div id="leftFinalAutoFuelPoints"></div>
+                <span>FUEL</span>
+                <div id="rightFinalAutoFuelPoints"></div>
+              </div>
+              <div class="final-breakdown-line">
+                <div id="leftFinalAutoTowerPoints"></div>
+                <span>TOWER</span>
+                <div id="rightFinalAutoTowerPoints"></div>
+              </div>
+              <div class="final-breakdown-heading">TELEOP</div>
+              <div class="final-breakdown-line">
+                <div id="leftFinalTeleopFuelPoints"></div>
+                <span>FUEL</span>
+                <div id="rightFinalTeleopFuelPoints"></div>
+              </div>
+              <div class="final-breakdown-line">
+                <div id="leftFinalTeleopTowerPoints"></div>
+                <span>TOWER</span>
+                <div id="rightFinalTeleopTowerPoints"></div>
+              </div>
+              <div class="final-breakdown-line final-penalty-line">
+                <div id="leftFinalFoulPoints"></div>
+                <span>PENALTY</span>
+                <div id="rightFinalFoulPoints"></div>
+              </div>
+            </div>
+            <div id="finalTiebreakReason"></div>
+          </main>
           <div id="matchResultQrcode">
             <img id="matchResultQrImage" alt="QR code for detailed match results"/>
             <div id="matchResultQrLabel">Scan for detailed match results</div>

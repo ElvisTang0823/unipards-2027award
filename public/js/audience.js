@@ -217,9 +217,7 @@ const createMatchIntroTeamCards = function () {
 
 const updateMatchIntro = function (match) {
   const playoff = isPlayoffMatch(match);
-  const matchType = String(match.Type || "").toLowerCase();
-  const qualification = match.Type === 2 || matchType === "2" ||
-    matchType === "qualification" || matchType === "qual";
+  const qualification = isQualificationMatch(match);
   $("body").attr("data-qualification", String(qualification));
 
   for (const [alliance, side] of [["Red", redSide], ["Blue", blueSide]]) {
@@ -280,6 +278,18 @@ const loadMatchIntroRankings = function (refresh = false) {
 
 const isPlayoffMatch = function (match) {
   return Boolean(match && (match.Type === 3 || String(match.Type || "").toLowerCase() === "playoff"));
+};
+
+const isPlayoffFinal = function (match) {
+  return isPlayoffMatch(match) &&
+    typeof match.PlayoffMatchGroupId === "string" &&
+    match.PlayoffMatchGroupId.trim().toUpperCase() === "F";
+};
+
+const isQualificationMatch = function (match) {
+  const matchType = String((match && match.Type) || "").toLowerCase();
+  return Boolean(match && (match.Type === 2 || matchType === "2" ||
+    matchType === "qualification" || matchType === "qual"));
 };
 
 const loadPlayoffAllianceCount = function () {
@@ -642,17 +652,17 @@ const handleRealtimeScore = function (data) {
 
 const setFinalResultIndicator = function (side, label, result) {
   const indicator = $(`#${side}FinalResultIndicator`);
-  if (label === "") {
-    indicator.text(label);
-  }
-  else{
-    indicator.children('div').text(label);
-  }
+  indicator.children("div").text(label);
   indicator.attr("data-result", result);
 };
 // Handles a websocket message to populate the final score data.
 const handleScorePosted = function (data) {
   $(".traversal-bonus-field").toggle(data.TraversalBonusEnabled);
+  const qualificationMatch = isQualificationMatch(data.Match);
+  const playoffMatch = isPlayoffMatch(data.Match);
+  const playoffFinal = isPlayoffFinal(data.Match);
+  $("body").attr("data-qualification", String(qualificationMatch));
+  $("#finalScore").attr("data-qualification", String(qualificationMatch));
 
   const normalizedMatchId = getMatchId(data.Match);
   const qrContainer = $("#matchResultQrcode");
@@ -686,6 +696,7 @@ const handleScorePosted = function (data) {
   $("#finalTiebreakReason").attr("data-visible", tiebreakReason !== "");
 
   $(`#${redSide}FinalScore`).text(data.RedScoreSummary.Score);
+  $(`#${redSide}FinalColorLabel`).text("RED");
   $(`#${redSide}FinalAlliance`).text("Alliance " + data.Match.PlayoffRedAlliance);
   setTeamInfo(redSide, 1, data.Match.Red1, getPostedCard(data, "Red", data.Match.Red1), data.RedRankings);
   setTeamInfo(redSide, 2, data.Match.Red2, getPostedCard(data, "Red", data.Match.Red2), data.RedRankings);
@@ -720,16 +731,15 @@ const handleScorePosted = function (data) {
   );
   //$(`#${redSide}FinalRankingPoints`).html(data.RedRankingPoints);
   $(`#${redSide}FinalWins`).text(data.RedWins);
-  const redFinalDestination = $(`#${redSide}FinalDestination`);
-  redFinalDestination.html(data.RedDestination.replace("Advances to ", "Advances to<br>"));
-  redFinalDestination.toggle(data.RedDestination !== "");
-  redFinalDestination.attr("data-won", data.RedWon);
+  $(`#${redSide}FinalDestination`)
+    .html(data.RedDestination.replace("Advances to ", "Advances to:<br>"));
   let $imgs1 =$(`#${redSide}FinalRankingPoints img`);
   $imgs1.removeClass('RedGetRP');
   let $RedWinRP = Math.max(0, data.RedRankingPoints - $('div.playoff-hidden-field.final-rank-point img.RedGetRP').length);
   $imgs1.slice(0, $RedWinRP).addClass('RedGetRP').removeClass('NoGetRP');
   $imgs1.slice($RedWinRP).addClass('NoGetRP').removeClass('RedGetRP');
   $(`#${blueSide}FinalScore`).text(data.BlueScoreSummary.Score);
+  $(`#${blueSide}FinalColorLabel`).text("BLUE");
   $(`#${blueSide}FinalAlliance`).text("Alliance " + data.Match.PlayoffBlueAlliance);
   setTeamInfo(blueSide, 1, data.Match.Blue1, getPostedCard(data, "Blue", data.Match.Blue1), data.BlueRankings);
   setTeamInfo(blueSide, 2, data.Match.Blue2, getPostedCard(data, "Blue", data.Match.Blue2), data.BlueRankings);
@@ -764,10 +774,8 @@ const handleScorePosted = function (data) {
   );
   //$(`#${blueSide}FinalRankingPoints`).html(data.BlueRankingPoints);
   $(`#${blueSide}FinalWins`).text(data.BlueWins);
-  const blueFinalDestination = $(`#${blueSide}FinalDestination`);
-  blueFinalDestination.html(data.BlueDestination.replace("Advances to ", "Advances to<br>"));
-  blueFinalDestination.toggle(data.BlueDestination !== "");
-  blueFinalDestination.attr("data-won", data.BlueWon);
+  $(`#${blueSide}FinalDestination`)
+    .html(data.BlueDestination.replace("Advances to ", "Advances to:<br>"));
   let $imgs2 =$(`#${blueSide}FinalRankingPoints img`);
   $imgs2.removeClass('BlueGetRP');
   let $BlueWinRP = Math.max(0, data.BlueRankingPoints - $('div.playoff-hidden-field.final-rank-point img.BlueGetRP').length);
@@ -778,7 +786,7 @@ const handleScorePosted = function (data) {
 
   window.audienceBracketDisplay.refresh();
 
-  if (data.Match.Type === matchTypePlayoff) {
+  if (isPlayoffMatch(data.Match)) {
     // Hide bonus ranking points and show playoff-only fields.
     $(".playoff-hidden-field").hide();
     $(".playoff-only-field").show();
@@ -786,6 +794,10 @@ const handleScorePosted = function (data) {
     $(".playoff-hidden-field").show();
     $(".playoff-only-field").hide();
   }
+  $(`#${redSide}FinalDestination`).toggle(playoffMatch && !playoffFinal && data.RedDestination !== "");
+  $(`#${blueSide}FinalDestination`).toggle(playoffMatch && !playoffFinal && data.BlueDestination !== "");
+  $(`#${redSide}FinalPlayoffWins`).toggle(playoffMatch && playoffFinal);
+  $(`#${blueSide}FinalPlayoffWins`).toggle(playoffMatch && playoffFinal);
 };
 
 // Handles a websocket message to play a sound to signal match start/stop/etc.
@@ -1318,6 +1330,7 @@ const setTeamInfo = function (side, position, teamId, card, rankings) {
   const teamNumberElement = $(`#${side}FinalTeam${position}`);
   teamNumberElement.text(teamId);
   teamNumberElement.toggle(teamId > 0);
+  teamNumberElement.closest(".final-team-row").toggle(teamId > 0);
   const avatarElement = $(`#${side}FinalTeam${position}Avatar`);
   setTeamAvatar(avatarElement, teamId);
   avatarElement.toggle(teamId > 0);
@@ -1464,7 +1477,7 @@ $(function () {
         <img class="final-team-avatar" id="${side}FinalTeam${position}Avatar" src="" alt="">
         <div class="final-team-number" id="${side}FinalTeam${position}"></div>
         <div class="final-team-card"><div id="${side}FinalTeam${position}Card"></div></div>
-        <div class="final-team-rank playoff-hidden-field">
+        <div class="final-team-rank qualification-only-field">
           <img id="${side}FinalTeam${position}RankIndicator" src="" alt="">
           <div id="${side}FinalTeam${position}RankNumber"></div>
         </div>

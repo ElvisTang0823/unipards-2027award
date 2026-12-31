@@ -705,85 +705,127 @@ body[data-reversed="true"] .blinds.right.background {
 }
 #finalScoreCentering {
   position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-#finalScore {
-  position: relative;
-  width: 1000px;
-  display: flex;
-  flex-direction: column;
-  border: 2px solid #333;
-  opacity: 0;
-}
-#finalResultIndicators {
-  position: absolute;
-  top: -63px;
-  left: 0;
-  right: 0;
-  height: 63px;
-  display: flex;
+  z-index: 3;
   pointer-events: none;
 }
-.final-result-indicator-slot {
-  width: 50%;
+#finalScore {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+}
+.final-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 75px;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #231f20;
+}
+.final-scorebug {
+  width: 15.625vw;
+  height: 100%;
+  object-fit: contain;
+  background-color: #fff;
+}
+.final-match-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  align-items: flex-end;
+  color: #fff;
+  font-family: "FuturaLT";
+  font-size: clamp(24px, 2.4vw, 48px);
+  text-align: center;
 }
-.final-result-indicator-slot:first-child {
-  padding-right: 150px;
+.final-side-panel {
+  position: absolute;
+  top: 75px;
+  bottom: 0;
+  width: 50vw;
+  overflow: hidden;
 }
-.final-result-indicator-slot:last-child {
-  padding-left: 150px;
+#leftFinalPanel {
+  left: 0;
 }
-.final-result-indicator, #finalTiebreakReason {
-  min-width: 270px;
-  height: 63px;
-  padding: 0 36px;
-  border: 2px solid #333;
-  border-radius: 0;
+#rightFinalPanel {
+  right: 0;
+}
+.final-side-panel.reversible-left[data-reversed="false"],
+.final-side-panel.reversible-right[data-reversed="true"] {
+  background-color: #830f12;
+}
+.final-side-panel.reversible-left[data-reversed="true"],
+.final-side-panel.reversible-right[data-reversed="false"] {
+  background-color: #004172;
+}
+.final-side-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 31.25vw;
+  height: 34px;
+  pointer-events: none;
+}
+#leftFinalPanel::before {
+  left: 0;
+}
+#rightFinalPanel::before {
+  right: 0;
+}
+#leftFinalPanel.reversible-left[data-reversed="false"]::before,
+#rightFinalPanel.reversible-right[data-reversed="true"]::before {
+  background-color: #ed1c24;
+}
+#leftFinalPanel.reversible-left[data-reversed="true"]::before,
+#rightFinalPanel.reversible-right[data-reversed="false"]::before {
+  background-color: #0066b3;
+}
+.final-result-indicator {
+  position: absolute;
+  top: 34px;
+  width: 31.25vw;
+  height: calc(22.222vh - 34px);
+  box-sizing: border-box;
   display: none;
   justify-content: center;
   align-items: center;
-  background-color: #fc3;
-  color: #222;
+  gap: 1vw;
+  background-color: #ffed00;
+  color: #151515;
   font-family: "FuturaLTBold";
-  font-size: 36px;
-  line-height: 63px;
+  font-size: clamp(30px, 4vw, 76px);
   text-align: center;
-  gap:8px;
 }
-.win-indicator{
-  width: 36px;
-  height: 36px;
-}
-#finalTiebreakReason {
-  position: absolute;
-  bottom: -63px;
+#leftFinalResultIndicator {
   left: 0;
+}
+#rightFinalResultIndicator {
   right: 0;
-  width: fit-content;
-  margin: 0 auto;
-  pointer-events: none;
 }
+.final-result-indicator[data-result=winner],
 .final-result-indicator[data-result=tie] {
-  background-color: #999;
-}
-.final-result-indicator[data-result=winner], .final-result-indicator[data-result=tie] {
   display: flex;
 }
-#finalTiebreakReason[data-visible=true] {
-  display: flex;
+.win-indicator {
+  width: 3.2vw;
+  height: 3.2vw;
 }
 #matchResultQrcode {
-  --qr-cell-size: min(110px, 20vh);
+  --qr-cell-size: min(18.75vh, 10.6vw);
   position: fixed;
   left: 50%;
-  bottom: 0;
+  bottom: 8vh;
   transform: translateX(-50%);
   display: none;
   grid-template-columns: var(--qr-cell-size) var(--qr-cell-size);
@@ -792,6 +834,7 @@ body[data-reversed="true"] .blinds.right.background {
   box-sizing: border-box;
   border: none;
   background: #fff;
+  pointer-events: auto;
 }
 #matchResultQrcode.visible {
   display: grid;
@@ -814,25 +857,68 @@ body[data-reversed="true"] .blinds.right.background {
   background: #ddd;
   color: #111;
   font-family: "FuturaLTBold";
-  font-size: clamp(12px, 2.8vh, 16px);
+  font-size: clamp(14px, 2.2vh, 28px);
   line-height: 1.15;
   text-align: left;
-  padding: 8px;
+  padding: 1vh;
 }
-.final-score-row {
+.final-center-panel {
+  position: absolute;
+  top: 75px;
+  left: 31.25vw;
+  width: 37.5vw;
+  min-height: 90vh;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  align-items: center;
+}
+.final-score-tiles {
+  width: 100%;
+  display: flex;
 }
 .final-score {
-  width: 50%;
-  height: 200px;
-  line-height: 200px;
-  border-bottom: 2px solid #333;
+  box-sizing: border-box;
+  width: 18.75vw;
+  height: 22.222vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   color: #fff;
   font-family: "FuturaLTBold";
-  font-size: 100px;
   text-align: center;
-  text-shadow: 0 0 3px #333;
+}
+.final-score.reversible-left[data-reversed="false"],
+.final-score.reversible-right[data-reversed="true"] {
+  background-color: #ed1c24;
+}
+.final-score.reversible-left[data-reversed="true"],
+.final-score.reversible-right[data-reversed="false"] {
+  background-color: #0066b3;
+}
+.final-score-label,
+.final-alliance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.5vh;
+  font-size: clamp(20px, 1.8vw, 36px);
+  line-height: 1;
+}
+.final-score-value {
+  font-size: clamp(48px, 5vw, 96px);
+  line-height: 1;
+}
+.final-alliance {
+  text-transform: uppercase;
+}
+#leftFinalAlliance,
+#rightFinalAlliance {
+  color: #fff;
+}
+#leftFinalScore,
+#rightFinalScore {
+  color: #fff;
 }
 .RedGetRP{
   filter: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"><filter id="blackToExactRed" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.071 0 0 0 0.929   0 0.890 0 0 0.110   0 0 0.859 0 0.141   0 0 0 1 0"/></filter></svg>#blackToExactRed');
@@ -862,80 +948,100 @@ body[data-reversed="true"] .blinds.right.background {
   z-index: 9999;
   background:transparent;
 }
-#leftFinalScore {
-  padding-right: 150px;
-}
-#rightFinalScore {
-  padding-left: 150px;
-}
 .final-breakdown {
-  height: 380px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background-color: #fff;
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
   color: #222;
-  font-family: "FuturaLT";
-  font-size: 24px;
+  font-family: "FuturaLTBold";
+  font-size: clamp(18px, 2vw, 40px);
 }
-#leftFinalBreakdown {
-  width: 60px;
-  padding-right: 10px;
-  align-items: flex-end;
-}
-#rightFinalBreakdown {
-  width: 60px;
-  padding-left: 10px;
-  align-items: flex-start;
-}
-#centerFinalBreakdown {
-  width: 280px;
+.final-breakdown-heading,
+.final-breakdown-line {
+  box-sizing: border-box;
+  min-height: 3.8vh;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
   align-items: center;
   text-align: center;
-  border-left: 2px solid #333;
-  border-right: 2px solid #333;
 }
-.final-breakdown-teams {
-  flex-grow: 1;
+.final-breakdown-heading {
+  min-height: 4.2vh;
   display: flex;
   justify-content: center;
+  background-color: #ddd;
+  font-size: clamp(18px, 1.8vw, 36px);
+  line-height: 1.1;
+}
+.final-breakdown-line {
+  background-color: #fff;
+  border-bottom: 1px solid #ddd;
+  line-height: 1.3;
+}
+.final-breakdown-line > div:first-child {
+  text-align: left;
+  padding-left: 1vw;
+}
+.final-breakdown-line > div:last-child {
+  text-align: right;
+  padding-right: 1vw;
+}
+.final-penalty-line {
+  background-color: #ddd;
+  border-bottom: 0;
+}
+#finalTiebreakReason {
+  position: fixed;
+  bottom: 21vh;
+  left: 50%;
+  min-width: 20vw;
+  min-height: 4vh;
+  box-sizing: border-box;
+  padding: 0.5vh 1vw;
+  display: none;
   align-items: center;
-}
-.final-teams {
-  width: 250px;
-  padding: 20px;
-  border-radius: 20px;
-}
-.final-alliance {
-  margin-top: -10px;
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: row;
   justify-content: center;
-  color: #fff;
-  font-size: 24px;
+  transform: translateX(-50%);
+  background-color: #ffed00;
+  color: #151515;
+  font-family: "FuturaLTBold";
+  font-size: clamp(16px, 1.5vw, 28px);
+  text-align: center;
+}
+#finalTiebreakReason[data-visible=true] {
+  display: flex;
 }
 .final-team-row {
   display: flex;
   flex-direction: row;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
+  width: min(27vw, 520px);
+  min-height: 6.5vh;
+  margin: 0 auto;
+  background-color: #0066b3;
+}
+#leftFinalPanel.reversible-left[data-reversed="false"] .final-team-row,
+#rightFinalPanel.reversible-right[data-reversed="true"] .final-team-row {
+  background-color: #ed1c24;
 }
 .final-team-avatar {
-  width: 35px;
-  height: 35px;
-  margin-right: 5px;
+  width: 5.2vh;
+  height: 5.2vh;
+  margin: 0 0.6vw;
+  object-fit: contain;
 }
 .final-team-number {
-  width: 85px;
+  flex: 1;
   color: #fff;
   font-family: "FuturaLT";
-  font-size: 32px;
-  line-height: 43px;
-  text-align: center;
+  font-size: clamp(22px, 2.2vw, 42px);
+  line-height: 1;
+  text-align: left;
 }
 .final-team-card {
-  width: 20px;
+  width: 2vw;
   margin-left: 5px;
   display: flex;
   justify-content: center;
@@ -958,77 +1064,160 @@ body[data-reversed="true"] .blinds.right.background {
   background-color: #e00;
 }
 .final-team-rank {
-  width: 50px;
+  box-sizing: border-box;
+  width: 5.2vw;
+  min-height: 6.5vh;
   display: flex;
   flex-direction: row;
-  justify-content: flex-end;
+  justify-content: center;
+  align-items: center;
+  background-color: #231f20;
 }
 .final-team-rank img {
-  width: 15px;
-  margin-right: 3px;
+  width: 1.8vw;
+  max-height: 4vh;
+  margin-right: 0.2vw;
 }
 .final-team-rank div {
   color: #fff;
-  font-size: 20px;
+  font-family: "FuturaLTBold";
+  font-size: clamp(18px, 1.8vw, 34px);
 }
-
-
-.final-rank-point{
+.final-team-rank.qualification-only-field {
+  display: none;
+}
+#finalScore[data-qualification="true"] .final-team-rank.qualification-only-field {
   display: flex;
-  flex-wrap: wrap; /* 允許子元素超出容器時自動換行 */
-  justify-content: center;
-  margin: 15px 0px;
-  font-size: 0px;
 }
-.final-rank-point-text{
+.final-team-rows {
+  position: absolute;
+  top: 34%;
+  width: 27vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+#leftFinalTeamRows {
+  left: 2vw;
+}
+#rightFinalTeamRows {
+  right: 2vw;
+}
+.final-rank-point {
+  position: absolute;
+  width: 31.25vw;
+  bottom: 13vh;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.7vh;
+  font-size: 0;
+}
+#leftFinalPanel .final-rank-point {
+  left: 0;
+}
+#rightFinalPanel .final-rank-point {
+  right: 0;
+}
+.final-rank-point-text {
   width: 100%;
   text-align: center;
   font-family: "FuturaLTBold";
-    font-size: 20px;
+  font-size: clamp(20px, 2vw, 38px);
 }
-
-
+.final-rank-point > div:not(.final-rank-point-text) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.RP-block {
+  width: 3.6vw;
+  height: 3.6vw;
+  max-width: 5.5vh;
+  max-height: 5.5vh;
+  margin: 0 0.25vw;
+}
+.final-playoff-wins {
+  position: absolute;
+  width: 20vw;
+  bottom: 12vh;
+  height: 7.2vh;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  background-color: #fff;
+  color: #231f20;
+  font-family: "FuturaLTBold";
+}
 .final-destination {
-  margin-top: 10px;
-  width: 200px;
-  height: 45px;
-  border-radius: 5px;
+  position: absolute;
+  width: 28.75vw;
+  bottom: 12vh;
+  min-height: 9vh;
+  box-sizing: border-box;
+  padding: 0.6vh 1vw;
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
-  background-color: #999;
-  font-size: 15px;
-  line-height: 18px;
-}
-.final-destination[data-won=true] {
-  background-color: #fc3;
-}
-#finalEventMatchInfo {
-  height: 60px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 25px;
-  font-family: "FuturaLT";
-  font-size: 28px;
-  background-color: #444;
+  background-color: #0066b3;
   color: #fff;
+  font-family: "FuturaLTBold";
+  font-size: clamp(16px, 1.8vw, 34px);
+  line-height: 1.15;
+}
+.final-playoff-wins-value {
+  width: 7.2vh;
+  min-width: 7.2vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #0066b3;
+  color: #fff;
+  font-size: clamp(18px, 2vw, 38px);
+}
+.final-playoff-wins-label {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(18px, 2vw, 38px);
+}
+#leftFinalPanel.reversible-left[data-reversed="false"] .final-playoff-wins-value,
+#rightFinalPanel.reversible-right[data-reversed="true"] .final-playoff-wins-value {
+  background-color: #ed1c24;
+}
+#leftFinalPanel.reversible-left[data-reversed="true"] .final-playoff-wins-value,
+#rightFinalPanel.reversible-right[data-reversed="false"] .final-playoff-wins-value {
+  background-color: #0066b3;
+}
+#leftFinalPanel .final-playoff-wins {
+  left: 15.625vw;
+  transform: translateX(-50%);
+}
+#rightFinalPanel .final-playoff-wins {
+  right: 15.625vw;
+  transform: translateX(50%);
+}
+#leftFinalPanel.reversible-left[data-reversed="false"] .final-destination,
+#rightFinalPanel.reversible-right[data-reversed="true"] .final-destination {
+  background-color: #ed1c24;
+}
+#leftFinalPanel.reversible-left[data-reversed="true"] .final-destination,
+#rightFinalPanel.reversible-right[data-reversed="false"] .final-destination {
+  background-color: #0066b3;
+}
+#leftFinalPanel .final-destination {
+  left: 1.25vw;
+}
+#rightFinalPanel .final-destination {
+  right: 1.25vw;
 }
 [data-checked=true] {
   color: #0c0;
 }
 [data-checked=false] {
   color: #e00;
-}
-.final-footer {
-  float: left;
-  width: 33.3%;
-  white-space: nowrap;
-}
-#finalMatchName {
-  text-align: right;
 }
 .intro-bracket {
   position: fixed;
