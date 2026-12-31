@@ -802,13 +802,19 @@ const handleScorePosted = function (data) {
 
 // Handles a websocket message to play a sound to signal match start/stop/etc.
 const handlePlaySound = function (sound) {
-  $("audio").each(function (k, v) {
+  $("audio[id^='sound-']").each(function (k, v) {
     // Stop and reset any sounds that are still playing.
     v.pause();
     v.currentTime = 0;
   });
-  const soundElement = $("#sound-" + sound)[0];
-  if (soundElement) soundElement.play().catch(function () {});
+  const soundElement = document.getElementById(`sound-${sound}`);
+  if (!soundElement) {
+    console.warn(`Ignoring unknown audience sound: ${sound}`);
+    return;
+  }
+  soundElement.play().catch(function (error) {
+    console.warn(`Unable to play audience sound "${sound}": ${error.message}`);
+  });
 };
 
 // Handles a websocket message to update the alliance selection screen.
